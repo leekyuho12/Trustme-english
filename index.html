@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="나만믿어">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>나만믿어(영어) R1.4</title>
+<title>나만믿어(영어) R1.5</title>
 <style>
 *,*::before,*::after{ box-sizing:border-box; }
 :root{
@@ -417,6 +417,27 @@ main{ padding:0 16px; }
 .wko.need{ color:var(--coral-d); font-size:13.5px; font-weight:700; }
 .scard .sko.need{ color:var(--coral-d); font-weight:700; }
 .parse-note{ margin-top:10px; font-size:12.5px; font-weight:700; color:var(--coral-d); background:var(--coral-soft); border:1px solid var(--coral-line); border-radius:12px; padding:10px 12px; line-height:1.5; }
+
+/* ===================== R1.5 : 학습하기 · 단어장 합치기 ===================== */
+.wb-tools{ margin:0 0 8px; }
+.wb-tools .btn{ font-size:13px; }
+#studyNewBtn{ margin-top:8px; }
+.merge-hint{ margin:0 2px 10px; font-size:12.5px; font-weight:700; color:var(--sub); }
+.merge-card{ padding:0; }
+.merge-card.on{ border-color:var(--mint); background:var(--mint-bg); box-shadow:0 0 0 1px var(--mint); }
+.merge-row{ display:flex; align-items:center; gap:10px; min-height:56px; padding:10px 12px; cursor:pointer; }
+.merge-row input[type=checkbox]{ flex:0 0 auto; width:22px; height:22px; margin:0; accent-color:var(--teal); }
+.merge-body{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.merge-body .wb-name, .merge-body .wb-meta{ display:block; }
+.merge-body .wb-meta{ margin-top:2px; }
+.merge-form{ margin-top:10px; padding:12px; }
+.merge-form input[type=text]{ width:100%; min-height:44px; border:1px solid var(--line2); border-radius:10px; padding:8px 10px; font-size:14px; background:#fff; outline:none; }
+.merge-form input[type=text]:focus{ border-color:var(--mint); box-shadow:0 0 0 3px rgba(20,184,166,.15); }
+.merge-opt{ display:flex; align-items:center; gap:8px; min-height:44px; margin-top:4px; font-size:12.5px; font-weight:700; color:var(--ink2); cursor:pointer; }
+.merge-opt input[type=checkbox]{ flex:0 0 auto; width:20px; height:20px; margin:0; accent-color:var(--coral-d); }
+.merge-actions{ display:flex; gap:8px; margin-top:8px; }
+.merge-actions .btn{ flex:1; min-height:44px; }
+.merge-actions .btn-primary{ flex:1.4; }
 </style>
 </head>
 <body>
@@ -472,13 +493,33 @@ main{ padding:0 16px; }
 
     <!-- STUDY : 공부 시작하기 -->
     <section class="screen" data-screen="study" id="screenStudy" hidden>
-      <h1 class="page-h">공부 시작하기</h1>
-      <div id="studyList" class="wb-list" data-testid="study-list"></div>
-      <div id="studyEmpty" class="card study-empty" data-testid="study-empty" hidden>
-        <div class="se-title">아직 단어장이 없어요</div>
-        <button class="btn btn-primary btn-block" id="studyPhotoBtn" data-testid="study-photo-btn" type="button">📸 사진으로 단어장 만들기</button>
+      <h1 class="page-h" id="studyTitle">공부 시작하기</h1>
+      <div id="studyNormal">
+        <div class="wb-tools" id="studyTools" hidden>
+          <button class="btn btn-ghost btn-block" id="studyMergeBtn" data-testid="study-merge-btn" type="button">단어장 합치기</button>
+        </div>
+        <div id="studyList" class="wb-list" data-testid="study-list"></div>
+        <div id="studyEmpty" class="card study-empty" data-testid="study-empty" hidden>
+          <div class="se-title">아직 단어장이 없어요</div>
+          <button class="btn btn-primary btn-block" id="studyPhotoBtn" data-testid="study-photo-btn" type="button">📸 사진으로 단어장 만들기</button>
+        </div>
+        <button class="btn btn-ghost btn-block" id="studyNewBtn" data-testid="study-new-btn" type="button" hidden>＋ 사진으로 새 단어장 만들기</button>
       </div>
-      <button class="btn btn-ghost btn-block" id="studyNewBtn" data-testid="study-new-btn" type="button" hidden>＋ 사진으로 새 단어장 만들기</button>
+      <div id="studyMerge" hidden>
+        <div class="merge-hint" data-testid="merge-hint">합칠 단어장 2개 이상 선택하세요</div>
+        <div id="mergeList" class="wb-list" data-testid="merge-list"></div>
+        <div class="card merge-form">
+          <input id="mergeName" data-testid="merge-name-input" type="text" maxlength="40" autocomplete="off" placeholder="합친 단어장" aria-label="새 단어장 이름">
+          <label class="merge-opt" for="mergeDelOrig">
+            <input type="checkbox" id="mergeDelOrig" data-testid="merge-del-orig">
+            <span>원본 단어장 삭제 (합친 것만 남기기)</span>
+          </label>
+          <div class="merge-actions">
+            <button class="btn btn-ghost" id="mergeCancelBtn" data-testid="merge-cancel-btn" type="button">취소</button>
+            <button class="btn btn-primary" id="mergeDoBtn" data-testid="merge-do-btn" type="button" disabled>합치기</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- STEP 1 : 촬영 -->
@@ -1193,6 +1234,7 @@ var editingSid = null;
 var scanning = false;
 var photos = [];
 var wbConfirmId = null;
+var wbMerge = { on:false, sel:{} };   /* R1.5 : 단어장 합치기 모드 */
 var MAX_PHOTOS = 5;
 var SPEECH_OK = (typeof window!=='undefined') && ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance!=='undefined');
 var speak = null;
@@ -1270,6 +1312,7 @@ function toast(msg, ms){
 
 /* ================= navigation ================= */
 function go(scr){
+  if(scr !== 'study' && wbMerge && wbMerge.on){ wbMerge = { on:false, sel:{} }; }
   S.screen = scr;
   var screens = document.querySelectorAll('.screen');
   for(var i=0;i<screens.length;i++){
@@ -1310,9 +1353,16 @@ function renderHome(){
 function renderStudy(){
   renderWbList();
   var wbs = listWordbooks();
+  var merging = wbMerge.on && wbs.length >= 2;
+  if(!merging) wbMerge.on = false;
+  $('studyTitle').textContent = merging ? '단어장 합치기' : '공부 시작하기';
+  $('studyNormal').hidden = merging;
+  $('studyMerge').hidden = !merging;
+  if(merging) renderMergeList();
   $('studyEmpty').hidden = wbs.length > 0;
   $('studyList').hidden = wbs.length === 0;
   $('studyNewBtn').hidden = wbs.length === 0;
+  $('studyTools').hidden = wbs.length < 2;
 }
 
 /* ================= STEP 1 : 촬영 ================= */
@@ -1729,12 +1779,15 @@ function renderWbSaveUi(){
 }
 function saveWordbook(opts){
   opts = opts || {};
+  var prev = currentWb();
   var active = S.words.filter(function(w){ return w.status==='active'; });
+  /* R1.5: 기존 단어장을 다시 저장할 때는 아직 확인 전인 low 단어도 잃지 않게 함께 보존 */
+  var lowKept = prev ? S.words.filter(function(w){ return w.status==='low'; }) : [];
+  var keep = active.concat(lowKept);
   var sents = S.sentences || [];
-  if(!active.length && !sents.length){ if(!opts.silent) toast('저장할 내용이 없어요'); return null; }
+  if(!keep.length && !sents.length){ if(!opts.silent) toast('저장할 내용이 없어요'); return null; }
   var inp = $('wbNameInput');
   var typed = inp ? inp.value.trim() : '';
-  var prev = currentWb();
   var name = (typed || (prev ? prev.name : '') || (S.wbNameDraft && S.wbNameDraft.trim()) || defaultWbName()).slice(0, 40);
   var now = new Date().toISOString();
   var id = prev ? prev.id : ('wb_' + Date.now().toString(36) + Math.floor(Math.random()*1296).toString(36));
@@ -1743,9 +1796,9 @@ function saveWordbook(opts){
     createdAt: prev ? (prev.createdAt || now) : now,
     updatedAt: now,
     reviewedAt: prev ? (prev.reviewedAt || null) : null,
-    words: cloneJson(active),
+    words: cloneJson(keep),
     sentences: cloneJson(sents),
-    srs: collectSrs(active),
+    srs: collectSrs(keep),
     scan: S.scan ? cloneJson(S.scan) : null,
     qc: cloneJson(S.qc),
     stats: cloneJson(S.stats)
@@ -1765,7 +1818,7 @@ function openWordbook(id, forQuiz){
   if(!wb) return;
   var hasActive = (wb.words||[]).some(function(w){ return w.status==='active'; });
   var hasSents = wbSentences(wb).length > 0;
-  if(forQuiz && !hasActive && !hasSents){ toast('복습할 항목이 없어요'); return; }
+  if(forQuiz && !hasActive && !hasSents){ toast('학습할 항목이 없어요'); return; }
   clearDeckStorage();
   S.words = []; S.sentences = [];
   S.scanNotice = null;
@@ -1805,7 +1858,7 @@ function openWordbook(id, forQuiz){
   if(forQuiz){
     if(hasActive){ startQuiz('en-ko', true); }
     else { startQuiz('ko-en', true); }
-    toast('바로 복습 · ' + wb.name);
+    toast('학습하기 · ' + wb.name);
   } else {
     go(2);
     toast('단어장 열었어요 · ' + wb.name);
@@ -1862,8 +1915,8 @@ function renderWbList(){
     } else {
       actions =
         '<div class="wb-actions">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-wb-act="quiz" data-testid="wb-quiz-'+wb.id+'">바로 복습</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm" data-wb-act="open" data-testid="wb-open-'+wb.id+'">수정</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-wb-act="quiz" data-testid="wb-quiz-'+wb.id+'">학습하기</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-wb-act="open" data-testid="wb-open-'+wb.id+'">보기·수정</button>' +
           '<button type="button" class="btn btn-ghost btn-sm" data-wb-act="del" data-testid="wb-del-'+wb.id+'">삭제</button>' +
         '</div>';
     }
@@ -1889,6 +1942,175 @@ function onWbListClick(e){
   else if(act==='del'){ wbConfirmId = id; renderWbList(); }
   else if(act==='del-no'){ wbConfirmId = null; renderWbList(); }
   else if(act==='del-yes') deleteWordbook(id);
+}
+
+/* ================= R1.5 : 단어장 합치기 ================= */
+function wbMergeDefaultName(){
+  var now = new Date();
+  return '합친 단어장 · ' + (now.getMonth()+1) + '/' + now.getDate();
+}
+function enterMergeMode(){
+  if(listWordbooks().length < 2){ toast('합칠 단어장이 2개 이상 있어야 해요'); return; }
+  wbMerge = { on:true, sel:{} };
+  renderStudy();
+  var inp = $('mergeName');
+  if(inp){ inp.value = ''; inp.placeholder = wbMergeDefaultName(); }
+  var del = $('mergeDelOrig'); if(del) del.checked = false;
+  window.scrollTo(0,0);
+}
+function exitMergeMode(){
+  wbMerge = { on:false, sel:{} };
+  renderStudy();
+}
+function mergeSelectedCount(){
+  var n = 0;
+  Object.keys(wbMerge.sel).forEach(function(k){ if(wbMerge.sel[k]) n++; });
+  return n;
+}
+function renderMergeList(){
+  var box = $('mergeList');
+  if(!box) return;
+  var wbs = listWordbooks();
+  box.innerHTML = '';
+  wbs.forEach(function(wb){
+    var n = (wb.words||[]).length;
+    var sn = wbSentences(wb).length;
+    var on = !!wbMerge.sel[wb.id];
+    var card = document.createElement('div');
+    card.className = 'wb-card merge-card' + (on ? ' on' : '');
+    card.setAttribute('data-mid', wb.id);
+    card.setAttribute('data-testid', 'merge-card-'+wb.id);
+    card.innerHTML =
+      '<label class="merge-row">' +
+        '<input type="checkbox" data-testid="merge-check-'+wb.id+'"' + (on ? ' checked' : '') + '>' +
+        '<span class="merge-body">' +
+          '<span class="wb-name">' + esc(wb.name) + '</span>' +
+          '<span class="wb-meta">단어 ' + n + (sn > 0 ? (' · 문장 ' + sn) : '') + ' · ' + fmtMD(wb.createdAt) + '</span>' +
+        '</span>' +
+      '</label>';
+    box.appendChild(card);
+  });
+  updateMergeUi();
+}
+function updateMergeUi(){
+  var cnt = mergeSelectedCount();
+  var btn = $('mergeDoBtn');
+  if(btn){
+    btn.disabled = cnt < 2;
+    btn.textContent = cnt >= 2 ? ('합치기 (' + cnt + '개)') : '합치기';
+  }
+  var hint = document.querySelector('[data-testid="merge-hint"]');
+  if(hint) hint.textContent = cnt < 2 ? '합칠 단어장 2개 이상 선택하세요' : (cnt + '개 선택됨 · 이름을 정하고 합치세요');
+}
+function onMergeListChange(e){
+  var cb = e.target;
+  if(!cb || !cb.type || cb.type !== 'checkbox') return;
+  var card = cb.closest('[data-mid]');
+  if(!card) return;
+  var id = card.getAttribute('data-mid');
+  wbMerge.sel[id] = !!cb.checked;
+  card.classList.toggle('on', !!cb.checked);
+  updateMergeUi();
+}
+function srsNewerThan(a, b){
+  var ta = Date.parse((a && a.last) || '') || 0;
+  var tb = Date.parse((b && b.last) || '') || 0;
+  if(ta !== tb) return ta > tb;
+  var rank = { d3:3, d1:2, today:1 };
+  return (rank[a && a.bucket] || 0) > (rank[b && b.bucket] || 0);
+}
+function mergeWordbooks(){
+  var wbs = listWordbooks().filter(function(wb){ return !!wbMerge.sel[wb.id]; });
+  if(wbs.length < 2){ toast('2개 이상 선택해 주세요'); return; }
+  var wordMap = {}, wOrder = [], dupWords = 0;
+  wbs.forEach(function(wb){
+    (wb.words || []).forEach(function(w){
+      var key = String(w.en || '').trim().toLowerCase();
+      if(!key) return;
+      var s = (wb.srs && wb.srs[w.id]) ? wb.srs[w.id] : null;
+      var cur = wordMap[key];
+      if(!cur){
+        wordMap[key] = { w: cloneJson(w), srs: s ? cloneJson(s) : null };
+        wOrder.push(key);
+        return;
+      }
+      dupWords++;
+      var ck = String(cur.w.ko || '').trim(), nk = String(w.ko || '').trim();
+      if((!ck && nk) || (nk && nk.length > ck.length)) cur.w.ko = w.ko;
+      if(!String(cur.w.ex || '').trim() && String(w.ex || '').trim()) cur.w.ex = w.ex;
+      if(!String(cur.w.pos || '').trim() && String(w.pos || '').trim()) cur.w.pos = w.pos;
+      if(cur.w.status !== 'active' && w.status === 'active'){ cur.w.status = 'active'; cur.w.confirmed = !!w.confirmed; }
+      if(w.edited) cur.w.edited = true;
+      cur.w.needsKo = !String(cur.w.ko || '').trim();
+      if(s && (!cur.srs || srsNewerThan(s, cur.srs))) cur.srs = cloneJson(s);
+    });
+  });
+  var sentMap = {}, sOrder = [], dupSents = 0;
+  wbs.forEach(function(wb){
+    wbSentences(wb).forEach(function(s){
+      var key = String(s.en || '').trim().toLowerCase();
+      if(!key) return;
+      var cur = sentMap[key];
+      if(!cur){
+        sentMap[key] = cloneJson(s);
+        sOrder.push(key);
+        return;
+      }
+      dupSents++;
+      var ck = String(cur.ko || '').trim(), nk = String(s.ko || '').trim();
+      if((!ck && nk) || (nk && nk.length > ck.length)) cur.ko = s.ko;
+      if(s.edited) cur.edited = true;
+      cur.needsKo = !String(cur.ko || '').trim();
+    });
+  });
+  if(!wOrder.length && !sOrder.length){ toast('합칠 내용이 없어요'); return; }
+  var nowIso = new Date().toISOString();
+  var stamp = Date.now().toString(36);
+  var mWords = [], mSrs = {};
+  wOrder.forEach(function(key, i){
+    var e = wordMap[key];
+    var nid = 'w_mg_' + stamp + '_' + (i+1);
+    e.w.id = nid;
+    e.w.ord = (i+1) * 10;
+    mWords.push(e.w);
+    if(e.srs) mSrs[nid] = e.srs;
+  });
+  var mSents = sOrder.map(function(key, i){
+    var s = sentMap[key];
+    s.id = 'st_mg_' + stamp + '_' + (i+1);
+    s.ord = (i+1) * 10;
+    return s;
+  });
+  var inp = $('mergeName');
+  var name = ((inp && inp.value) || '').trim() || wbMergeDefaultName();
+  name = name.slice(0, 40);
+  var newId = 'wb_' + Date.now().toString(36) + Math.floor(Math.random()*1296).toString(36);
+  var newWb = {
+    id: newId, name: name,
+    createdAt: nowIso, updatedAt: nowIso, reviewedAt: null,
+    words: mWords, sentences: mSents, srs: mSrs,
+    scan: null, qc: { missing:0, wrongAdd:0, meaningErr:0 },
+    stats: blankStats()
+  };
+  lsSet('wb.'+newId, JSON.stringify(newWb));
+  var del = $('mergeDelOrig');
+  if(del && del.checked){
+    wbs.forEach(function(wb){
+      lsDel('wb.'+wb.id);
+      if(S.wbId === wb.id){ S.wbId = newId; lsSet('wbId', newId); S.wbNameDraft = name; lsSet('wbNameDraft', name); }
+    });
+  }
+  wbMerge = { on:false, sel:{} };
+  renderStudy();
+  var dup = dupWords + dupSents;
+  toast('단어 ' + mWords.length + '개 · 문장 ' + mSents.length + '개로 합쳤어요' + (dup > 0 ? (' (중복 ' + dup + '개 합침)') : ''), 3000);
+  return newWb;
+}
+/* R1.5 : 2 검수 화면에서 편집한 기존 단어장을 나갈 때 변경 사항 자동 반영 */
+function saveWbIfDirty(){
+  if(!(S.wbDirty && S.wbId)) return false;
+  var sv = saveWordbook({ silent:true });
+  return !!sv;
 }
 
 function confirmLow(id){
@@ -2988,12 +3210,16 @@ function onWordListClick(e){
 function init(){
   loadState();
 
-  $('homeBtn').addEventListener('click', function(){ stopSpeak(); go('home'); });
+  $('homeBtn').addEventListener('click', function(){ saveWbIfDirty(); stopSpeak(); go('home'); });
   $('homeStudyBtn').addEventListener('click', function(){ go('study'); });
   $('homeCreateBtn').addEventListener('click', function(){ go(1); });
   $('studyPhotoBtn').addEventListener('click', function(){ go(1); });
   $('studyNewBtn').addEventListener('click', function(){ go(1); });
   $('studyList').addEventListener('click', onWbListClick);
+  $('studyMergeBtn').addEventListener('click', enterMergeMode);
+  $('mergeCancelBtn').addEventListener('click', exitMergeMode);
+  $('mergeDoBtn').addEventListener('click', mergeWordbooks);
+  $('mergeList').addEventListener('change', onMergeListChange);
   $('toStudyBtn').addEventListener('click', function(){ go('study'); });
 
   $('cameraBtn').addEventListener('click', function(){
@@ -3025,8 +3251,12 @@ function init(){
   $('wbNameInput').addEventListener('input', function(){
     S.wbNameDraft = $('wbNameInput').value;
     lsSet('wbNameDraft', S.wbNameDraft);
+    if(S.wbId) markDirty();
   });
-  $('backToWbBtn').addEventListener('click', function(){ go('study'); });
+  $('backToWbBtn').addEventListener('click', function(){
+    if(saveWbIfDirty()) toast('변경 내용 저장했어요');
+    go('study');
+  });
 
   $('tabWords').addEventListener('click', function(){ setTab('words'); });
   $('tabSents').addEventListener('click', function(){ setTab('sents'); });
