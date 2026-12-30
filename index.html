@@ -987,8 +987,10 @@ function go(scr){
     screens[i].hidden = screens[i].getAttribute('data-screen') !== String(scr);
   }
   var isStep = (scr===1 || scr===2 || scr===3 || scr===4);
-  $('stepper').hidden = !isStep;
-  $('stepbar').hidden = !isStep;
+  /* R1.2.1: 단계 표시줄(스텝퍼+진행선)은 단어장 만들기 흐름(1 촬영·2 검수)에서만 표시. 3 복습·4 요약에서는 숨김 */
+  var showStepUi = (scr===1 || scr===2);
+  $('stepper').hidden = !showStepUi;
+  $('stepbar').hidden = !showStepUi;
   $('homeBtn').hidden = (scr==='home');
   if(isStep){
     lsSet('step', String(scr));
