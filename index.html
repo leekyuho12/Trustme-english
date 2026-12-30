@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="나만믿어">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>나만믿어(영어) R1.5</title>
+<title>나만믿어(영어) R1.6</title>
 <style>
 *,*::before,*::after{ box-sizing:border-box; }
 :root{
@@ -438,6 +438,14 @@ main{ padding:0 16px; }
 .merge-actions{ display:flex; gap:8px; margin-top:8px; }
 .merge-actions .btn{ flex:1; min-height:44px; }
 .merge-actions .btn-primary{ flex:1.4; }
+
+/* ===================== R1.6 : 홈 요약 보기 칸 · 요약 빈 상태 ===================== */
+.home-report .hc-ic{ background:#F1F5F9; }
+.rep-empty{ text-align:center; padding:28px 16px 20px; }
+.rep-empty-ic{ width:64px; height:64px; margin:0 auto 12px; border-radius:20px; display:grid; place-items:center; font-size:30px; background:#F1F5F9; }
+.rep-empty-title{ font-size:16px; font-weight:800; letter-spacing:-.02em; }
+.rep-empty-sub{ font-size:12.5px; color:var(--sub); font-weight:600; margin-top:4px; }
+.rep-empty .btn{ margin-top:16px; }
 </style>
 </head>
 <body>
@@ -484,6 +492,14 @@ main{ padding:0 16px; }
           <span class="hc-body">
             <span class="hc-title">사진으로 단어장 만들기</span>
             <span class="hc-sub">최대 5장 촬영</span>
+          </span>
+          <span class="hc-arrow" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="home-card home-report" id="homeReportBtn" data-testid="home-report-btn">
+          <span class="hc-ic" aria-hidden="true">📊</span>
+          <span class="hc-body">
+            <span class="hc-title">요약 보기</span>
+            <span class="hc-sub" id="homeReportSub" data-testid="home-report-sub">아직 학습 기록이 없어요</span>
           </span>
           <span class="hc-arrow" aria-hidden="true">›</span>
         </button>
@@ -736,6 +752,13 @@ main{ padding:0 16px; }
         <h1>오늘의 학습 요약</h1>
         <div class="rep-date" id="repDate" data-testid="rep-date"></div>
       </div>
+      <div class="card rep-empty" id="repEmpty" data-testid="rep-empty" hidden>
+        <div class="rep-empty-ic" aria-hidden="true">📊</div>
+        <div class="rep-empty-title">아직 학습 요약이 없어요</div>
+        <div class="rep-empty-sub">학습을 마치면 요약이 여기에 보여요</div>
+        <button class="btn btn-primary btn-block" id="repEmptyStudyBtn" data-testid="rep-empty-study-btn" type="button">📚 공부 시작하기</button>
+      </div>
+      <div id="repBody">
       <div class="metrics">
         <div class="metric">
           <div class="m-lab">완료 항목</div>
@@ -782,6 +805,7 @@ main{ padding:0 16px; }
 
       <div class="cta-bar">
         <button class="btn btn-outline btn-block" id="newScanBtn" data-testid="new-scan-btn" type="button">새 자료 촬영하기</button>
+      </div>
       </div>
     </section>
   </main>
@@ -1349,6 +1373,15 @@ function renderHome(){
   var due = 0;
   wbs.forEach(function(wb){ due += wbDueCount(wb); });
   $('homeStudySub').textContent = '단어장 ' + wbs.length + '개 · 복습 ' + due + '개';
+  var repSub = $('homeReportSub');
+  if(repSub){
+    var rep = S.report;
+    if(rep && rep.at && typeof rep.total === 'number'){
+      repSub.textContent = '최근 학습 ' + rep.total + '개 · 정답률 ' + (Number(rep.rate)||0) + '%';
+    } else {
+      repSub.textContent = '아직 학습 기록이 없어요';
+    }
+  }
 }
 function renderStudy(){
   renderWbList();
@@ -1845,7 +1878,7 @@ function openWordbook(id, forQuiz){
   S.qc = Object.assign({missing:0,wrongAdd:0,meaningErr:0}, wb.qc||{}); saveQc();
   S.stats = blankStats(); saveStats();
   S.reports = []; saveReports();
-  S.report = null; lsDel('report');
+  /* R1.6: 학습을 마치기 전에는 마지막 요약을 지우지 않음 (완료 시 finishQuiz가 새 요약으로 덮어씀) */
   S.quiz = null; ssDel('quiz');
   S.sampleId = (S.scan && S.scan.sampleId) || null;
   S.wbId = wb.id; lsSet('wbId', wb.id);
@@ -3014,7 +3047,15 @@ function buildReportTxt(rep){
 
 function renderReport(){
   var rep = S.report;
-  if(!rep) return;
+  var emptyBox = $('repEmpty'), body = $('repBody');
+  if(!rep || !rep.at){
+    $('repDate').textContent = '';
+    if(emptyBox) emptyBox.hidden = false;
+    if(body) body.hidden = true;
+    return;
+  }
+  if(emptyBox) emptyBox.hidden = true;
+  if(body) body.hidden = false;
   $('repDate').textContent = fmtDateTime(rep.at);
   $('mCompleted').textContent = rep.total + '개';
   $('mCompletedSub').textContent = '이번 학습 ' + rep.total + '문제';
@@ -3213,6 +3254,8 @@ function init(){
   $('homeBtn').addEventListener('click', function(){ saveWbIfDirty(); stopSpeak(); go('home'); });
   $('homeStudyBtn').addEventListener('click', function(){ go('study'); });
   $('homeCreateBtn').addEventListener('click', function(){ go(1); });
+  $('homeReportBtn').addEventListener('click', function(){ go(4); });
+  $('repEmptyStudyBtn').addEventListener('click', function(){ go('study'); });
   $('studyPhotoBtn').addEventListener('click', function(){ go(1); });
   $('studyNewBtn').addEventListener('click', function(){ go(1); });
   $('studyList').addEventListener('click', onWbListClick);
