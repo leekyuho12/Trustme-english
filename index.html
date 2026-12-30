@@ -11,8 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="나만믿어">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<title>나만믿어(영어) R1.3</title>
+<title>나만믿어(영어) R1.4</title>
 <style>
 *,*::before,*::after{ box-sizing:border-box; }
 :root{
@@ -403,7 +402,7 @@ main{ padding:0 16px; }
 .wb-meta{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wb-actions .btn-primary{ flex:1.2; }
 
-/* ===================== R1.3 : 실제 OCR(Tesseract.js) · 체험 예시 제거 · 90° 회전 ===================== */
+/* ===================== R1.3~R1.4 : AI OCR · 90° 회전 · 썸네일 ===================== */
 .thumb-rot{ position:absolute; left:0; bottom:0; width:44px; height:44px; padding:0; border:0; background:transparent; display:grid; place-items:center; z-index:2; }
 .thumb-rot span{ width:24px; height:24px; border-radius:50%; background:rgba(15,23,42,.78); color:#fff; font-size:15px; line-height:1; display:grid; place-items:center; box-shadow:0 1px 4px rgba(15,23,42,.3); }
 .thumb-rot:active span{ transform:scale(.92); }
@@ -428,7 +427,7 @@ main{ padding:0 16px; }
       <div class="brand">
         <span class="brand-ic" aria-hidden="true">📘</span>
         <span class="brand-name">나만믿어(영어)</span>
-        <span class="brand-tag">로컬 OCR</span>
+        <span class="brand-tag">AI 인식</span>
       </div>
     </div>
     <ol class="stepper" id="stepper" aria-label="4단계 진행" hidden>
@@ -468,7 +467,7 @@ main{ padding:0 16px; }
           <span class="hc-arrow" aria-hidden="true">›</span>
         </button>
       </div>
-      <div class="foot-mini home-foot" data-testid="home-foot">기기 안 무료 인식 · 이 기기에만 저장</div>
+      <div class="foot-mini home-foot" data-testid="home-foot">사진은 인식 후 즉시 삭제 · 이 기기에만 저장</div>
     </section>
 
     <!-- STUDY : 공부 시작하기 -->
@@ -497,7 +496,7 @@ main{ padding:0 16px; }
       <button class="btn btn-primary btn-block btn-lg scan-cta" id="scanBtn" data-testid="scan-btn" type="button">단어장 만들기</button>
 
       <button class="btn btn-ghost btn-block wb-entry" id="toStudyBtn" data-testid="to-study-btn" type="button">📚 내 단어장 <span id="wbCount" data-testid="wb-count">0</span>개 →</button>
-      <div class="foot-mini" data-testid="foot-mini">기기 안 무료 인식 · 기기에만 저장</div>
+      <div class="foot-mini" data-testid="foot-mini">사진은 인식 후 즉시 삭제 · 이 기기에만 저장</div>
     </section>
 
     <!-- STEP 2 : 검수 -->
@@ -729,7 +728,7 @@ main{ padding:0 16px; }
       </div>
 
       <div class="card" id="ocrSummary" data-testid="ocr-summary" style="margin-top:10px">
-        <div class="card-head"><h2>OCR 시험 로그</h2><span class="sec-sub" id="ocrEngineNote">Tesseract.js · 기기 안 무료 인식</span></div>
+        <div class="card-head"><h2>OCR 시험 로그</h2><span class="sec-sub" id="ocrEngineNote">Gemini AI · 서버 인식 · 사진 무저장</span></div>
         <dl class="kv" id="ocrKv" data-testid="ocr-kv"></dl>
         <button class="btn btn-primary btn-block" id="copyBtn" data-testid="copy-report-btn" type="button">검증 결과 복사 (TXT)</button>
         <div class="report-note" id="reportNote" data-testid="report-note" hidden></div>
@@ -737,7 +736,7 @@ main{ padding:0 16px; }
       </div>
 
       <div class="foot-note">
-        <div class="foot-mini" data-testid="foot-notice">기기 안 무료 인식 · 이 기기에만 저장</div>
+        <div class="foot-mini" data-testid="foot-notice">사진은 인식 후 즉시 삭제 · 이 기기에만 저장</div>
       </div>
 
       <div class="cta-bar">
@@ -758,12 +757,12 @@ main{ padding:0 16px; }
     <div class="proc-bar"><i id="procBarFill" data-testid="proc-bar-fill"></i></div>
     <ul class="proc-steps" id="procSteps">
       <li>사진 준비 · 최대 5장</li>
-      <li>글자 인식 모델 준비</li>
-      <li>사진 속 영어 읽기</li>
-      <li>단어·핵심 문장 추출</li>
-      <li>한글 뜻 자동 매칭</li>
+      <li>사진을 AI로 읽는 중</li>
+      <li>단어·핵심 문장 정리</li>
+      <li>중복 합치기</li>
+      <li>단어장 준비</li>
     </ul>
-    <div class="proc-note">기기 안 무료 인식 · Tesseract.js</div>
+    <div class="proc-note">Gemini AI 서버 인식 · 사진은 인식 후 즉시 삭제</div>
   </div>
 </div>
 
@@ -895,158 +894,15 @@ var OCR_STOP = (function(){
   return o;
 })();
 
-/* ================= R1.3 : OCR 텍스트 파서 ================= */
-function ocrCleanLine(s){
-  return String(s||'')
-    .replace(/\r/g, '')
-    .replace(/[\u2018\u2019`]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/(^|\s)\|(?=\s|$)/g, '$1I')
-    .replace(/\s+/g, ' ')
-    .replace(/^[\s\-–—•·*~>»]+/, '')
-    .trim();
-}
-function ocrHasHangul(s){ return /[\uAC00-\uD7A3\u3130-\u318F]/.test(s); }
-function ocrLooksLikeWordRow(line){
-  var toks = String(line||'').replace(/[^A-Za-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
-  if(toks.length < 2) return false;
-  var hasFunc = toks.some(function(t){ var lw = t.toLowerCase(); return lw.length > 1 && OCR_STOP[lw] === 1; });
-  if(hasFunc) return false;
-  return toks.every(function(t){ return /^[A-Za-z][A-Za-z'-]*$/.test(t); });
-}
-function ocrSplitSentParts(s){
-  var parts = [], cur = '';
-  for(var i=0;i<s.length;i++){
-    var ch = s.charAt(i);
-    cur += ch;
-    if(ch === '.' || ch === '!' || ch === '?'){
-      var nxt = s.charAt(i+1);
-      var prv = s.charAt(i-1);
-      if(nxt === '' || /\s/.test(nxt) || /["')\]]/.test(nxt)){
-        if(ch === '.' && /\d/.test(prv) && /\d/.test(nxt)) continue;
-        if(ch === '.' && /^\s*(?:[Qq]\s*(?:\d+|[lL1I])|\d+|[IVX]+)\.\s*$/.test(cur)) continue;
-        parts.push(cur); cur = '';
-      }
-    }
-  }
-  if(cur.trim()) parts.push(cur);
-  return parts;
-}
-
-/* 실제 OCR 원문 → { words, sentences, stats } */
-function parseOcrText(rawText, confMap){
-  rawText = String(rawText || '');
-  confMap = confMap || {};
-  var words = [], sentences = [];
-  var stats = { rawTokens:0, noise:0, stop:0, excludedSentences:0, excludedSentenceTexts:[] };
-  var seenWord = {}, seenSent = {};
-
-  /* ---------- 1) 단어 (3~20자 영문 · 중복 제거 · 불용어 제외 · 자동 한글 뜻) ---------- */
-  var tokenRe = /[A-Za-z]+(?:'[A-Za-z]+)?/g;
-  var m;
-  while((m = tokenRe.exec(rawText)) !== null){
-    var tok = m[0];
-    var low = tok.toLowerCase();
-    if(/'s$/.test(low)) low = low.slice(0, -2);
-    stats.rawTokens++;
-    if(low.length < 3 || low.length > 20){ stats.noise++; continue; }
-    if(OCR_STOP[low]){ stats.stop++; continue; }
-    if(seenWord[low]) continue;
-    seenWord[low] = 1;
-    var hit = lookupWordKo(low);
-    var conf = (confMap[low] != null) ? confMap[low] : 0.88;
-    conf = Math.max(0, Math.min(1, conf));
-    var ko = hit ? hit.ko : '';
-    var needsKo = !ko;
-    var isLow = needsKo || conf < 0.8;
-    words.push({
-      en: low, pos: guessPos(ko, low), ko: ko, ex: '',
-      conf: Math.round(conf * 100) / 100,
-      matched: !!hit, base: hit ? hit.base : low, needsKo: needsKo, low: isLow
-    });
-  }
-
-  /* ---------- 2) 핵심 문장 (4~12단어 완전한 문장 · 긴 지문/문제 자동 제외 · 중복 제거) ---------- */
-  function evalSentence(cand){
-    var s = String(cand || '').replace(/\s+/g, ' ').trim();
-    s = s.replace(/^[\s"'“”‘’\-–—•·]+/, '').replace(/[\s"'“”‘’]+$/, '').trim();
-    s = s.replace(/(^|\s)[|l](?=\s+[a-z])/g, '$1I');
-    if(!s || !/[A-Za-z]/.test(s)) return;
-    if(ocrHasHangul(s)) return;
-    if(!/[.!?]["')\]]?$/.test(s)) return;
-    var wc = wordCountOf(s);
-    if(wc < 4) return;
-    var rej = sentenceRejectReason(s);
-    if(rej){
-      stats.excludedSentences++;
-      if(stats.excludedSentenceTexts.length < 6) stats.excludedSentenceTexts.push(s);
-      return;
-    }
-    var compact = s.replace(/\s+/g, '');
-    var letters = (s.match(/[A-Za-z]/g) || []).length;
-    if(compact.length && (letters / compact.length) < 0.62){
-      stats.excludedSentences++;
-      if(stats.excludedSentenceTexts.length < 6) stats.excludedSentenceTexts.push(s);
-      return;
-    }
-    var toks = s.replace(/[^A-Za-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
-    if(toks.length < 4) return;
-    var hasFunc = toks.some(function(t){ return OCR_STOP[t.toLowerCase()] === 1; });
-    if(!hasFunc){
-      stats.excludedSentences++;
-      if(stats.excludedSentenceTexts.length < 6) stats.excludedSentenceTexts.push(s);
-      return;
-    }
-    var key = normSpeech(s);
-    if(!key || seenSent[key]) return;
-    seenSent[key] = 1;
-    var en = s.replace(/\bi\b/g, 'I');
-    en = en.charAt(0).toUpperCase() + en.slice(1);
-    sentences.push({ en: en, ko: '' });
-  }
-
-  var lines = rawText.replace(/\r/g, '').split(/\n/).map(ocrCleanLine).filter(function(x){ return !!x; });
-  var pending = '';
-  lines.forEach(function(line){
-    if(ocrHasHangul(line) && !/[A-Za-z]{4,}/.test(line)){ pending = ''; return; }
-    var hasPunct = /[.!?]/.test(line);
-    if(!hasPunct && ocrLooksLikeWordRow(line)){
-      pending = '';
-      return;
-    }
-    var isListRow = /^\s*(?:\d+|[IVX]+)[.)]\s+/.test(line) || /^[(\[]\d+[)\]]/.test(line);
-    var cur = line;
-    if(pending){
-      var lastTok = pending.split(/\s+/).pop().toLowerCase().replace(/[^a-z]/g, '');
-      var joinOk = !( /^[A-Z"]/.test(line) && wordCountOf(pending) >= 4 &&
-        ['and','or','but','with','to','in','on','at','for','of','the','a','an','my','his','her','their','its','our','is','are','was','were','can','will','not','very','so','because','that'].indexOf(lastTok) < 0 );
-      cur = joinOk ? (pending + ' ' + line) : line;
-    }
-    pending = '';
-    if(hasPunct){
-      var parts = ocrSplitSentParts(cur);
-      for(var i=0;i<parts.length;i++){
-        var p = parts[i];
-        if(i === parts.length - 1 && !/[.!?]["')\]]?\s*$/.test(p)){
-          if(!isListRow && /[A-Za-z]{2,}/.test(p) && !ocrHasHangul(p) && p.length <= 120) pending = p.trim();
-        } else {
-          evalSentence(p);
-        }
-      }
-    } else {
-      if(!isListRow && !ocrHasHangul(line) && line.length <= 100 && /\s/.test(line)){
-        var tk = line.replace(/[^A-Za-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
-        var hasFunc = tk.some(function(t){ return OCR_STOP[t.toLowerCase()] === 1; });
-        if(hasFunc && tk.length <= 12) pending = line;
-      }
-    }
-  });
-
-  return { words: words, sentences: sentences, stats: stats };
-}
-
-/* ================= R1.3 : 브라우저 기기 안 OCR (Tesseract.js v5 · 외부 서버 전송 0) ================= */
-var OCR = { worker: null, hook: null };
+/* ================= R1.4 : Gemini AI 서버리스 OCR (/api/ocr) ================= */
+var OCR = { activeAbort: null };
+var OCR_ENDPOINT = '/api/ocr';
+var OCR_MAX_WIDTH = 1280;
+var OCR_JPEG_QUALITY = 0.82;
+var OCR_TARGET_BYTES = 1.5 * 1024 * 1024;   /* 리사이즈 후 장당 목표 상한(≈1.5MB) */
+var OCR_CONF_NUM = { high: 0.95, medium: 0.72, low: 0.45 };
+var OCR_CONF_RANK = { low: 1, medium: 2, high: 3 };
+var OCR_SOFT_CODES = { API_KEY_MISSING: 1, DAILY_LIMIT: 1, RATE_LIMIT: 1 };
 
 function ocrSetProgress(sub, pct, title){
   if(title != null) $('procTitle').textContent = title;
@@ -1070,58 +926,14 @@ function ocrStepAllDone(){
   for(var i=0;i<lis.length;i++) lis[i].className = 'ok';
 }
 
-var OCR_SCRIPT_FAILED = false;
-(function(){
-  try{
-    var scEl = document.querySelector('script[src*="tesseract.min.js"]');
-    if(scEl) scEl.addEventListener('error', function(){ OCR_SCRIPT_FAILED = true; });
-  }catch(e){}
-})();
-
-function waitForTesseract(){
-  return new Promise(function(resolve, reject){
-    if(window.Tesseract && typeof window.Tesseract.createWorker === 'function'){ resolve(window.Tesseract); return; }
-    if(OCR_SCRIPT_FAILED){ reject(new Error('tesseract_load_failed')); return; }
-    var n = 0;
-    var t = setInterval(function(){
-      n++;
-      if(window.Tesseract && typeof window.Tesseract.createWorker === 'function'){
-        clearInterval(t); resolve(window.Tesseract);
-      } else if(OCR_SCRIPT_FAILED || n >= 60){
-        clearInterval(t); reject(new Error('tesseract_load_failed'));
-      }
-    }, 200);
-  });
-}
-
-async function ensureOcrWorker(){
-  if(OCR.worker) return OCR.worker;
-  ocrStepTo(1);
-  ocrSetProgress('글자 인식 모델 준비 중…', 5);
-  var T = await waitForTesseract();
-  var worker = await T.createWorker('eng', 1, {
-    logger: function(m){ if(OCR.hook) OCR.hook(m); },
-    errorHandler: function(e){ try{ console.warn('OCR worker:', e); }catch(_){} }
-  });
-  OCR.worker = worker;
-  return worker;
-}
-
-function makeOcrLogger(photoIdx, total){
-  return function(m){
-    if(!m) return;
-    var st = String(m.status || '');
-    var pr = (typeof m.progress === 'number') ? m.progress : 0;
-    if(pr < 0) pr = 0; if(pr > 1) pr = 1;
-    if(st === 'recognizing text'){
-      ocrStepTo(2);
-      ocrSetProgress('사진 ' + (photoIdx+1) + '/' + total + '장 읽는 중… ' + Math.round(pr * 100) + '%',
-        12 + ((photoIdx + pr) / total) * 78);
-    } else if(/loading|initializ/i.test(st)){
-      ocrStepTo(1);
-      ocrSetProgress('글자 인식 모델 준비 중…' + (pr > 0 ? ' ' + Math.round(pr * 100) + '%' : ''), 4 + pr * 8);
-    }
-  };
+function ocrFriendlyMessage(code, serverMsg){
+  if(code === 'API_KEY_MISSING') return 'AI 키 설정 대기 중이에요 (잠시 후 자동 활성화)';
+  if(code === 'DAILY_LIMIT') return serverMsg || '오늘 무료 사진 인식 한도가 다 찼어요. 내일 다시 이용해 주세요!';
+  if(code === 'RATE_LIMIT') return serverMsg || '오늘 무료 사진 인식 한도가 다 찼어요. 잠시 뒤 또는 내일 다시 이용해 주세요!';
+  if(serverMsg) return serverMsg;
+  if(code === 'BAD_IMAGE') return '사진을 읽지 못했어요 · 다른 사진으로 다시 시도해 주세요';
+  if(code === 'NETWORK_ERROR') return 'AI 인식 서버에 연결하지 못했어요 · 인터넷 연결을 확인하고 다시 시도해 주세요';
+  return 'AI가 사진을 읽지 못했어요 · 잠시 뒤 다시 시도해 주세요';
 }
 
 function loadPhotoImage(p){
@@ -1133,76 +945,76 @@ function loadPhotoImage(p){
   });
 }
 
-/* 최대 폭 1600px 리사이즈 → 90° 회전 반영 → 그레이스케일 → 대비 강조 */
-function preprocessPhotoCanvas(img, rotation){
+/* 최대 폭 1280px · 90° 회전(rot) 반영 · JPEG(quality 0.82) → 1.5MB 이하로 자동 재압축 */
+function photoToJpegDataUrl(img, rotation){
   var rot = ((Number(rotation)||0) % 360 + 360) % 360;
   var sw = img.naturalWidth || img.width || 1;
   var sh = img.naturalHeight || img.height || 1;
   var swap = (rot === 90 || rot === 270);
   var ow = swap ? sh : sw;
   var oh = swap ? sw : sh;
-  var scale = Math.min(1, 1600 / ow);
-  var tw = Math.max(1, Math.round(ow * scale));
-  var th = Math.max(1, Math.round(oh * scale));
-  var canvas = document.createElement('canvas');
-  canvas.width = tw; canvas.height = th;
-  var ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, tw, th);
-  ctx.save();
-  ctx.translate(tw / 2, th / 2);
-  if(rot) ctx.rotate(rot * Math.PI / 180);
-  var dw = sw * scale, dh = sh * scale;
-  ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-  ctx.restore();
-
-  var id = ctx.getImageData(0, 0, tw, th);
-  var d = id.data;
-  var n = tw * th;
-  var gray = new Uint8ClampedArray(n);
-  var hist = new Uint32Array(256);
-  for(var i=0, j=0; i<d.length; i+=4, j++){
-    var g = (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) | 0;
-    gray[j] = g;
-    hist[g]++;
+  var scale = Math.min(1, OCR_MAX_WIDTH / ow);
+  var q = OCR_JPEG_QUALITY;
+  var url = '';
+  for(var attempt=0; attempt<8; attempt++){
+    var tw = Math.max(1, Math.round(ow * scale));
+    var th = Math.max(1, Math.round(oh * scale));
+    var canvas = document.createElement('canvas');
+    canvas.width = tw; canvas.height = th;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, tw, th);
+    ctx.save();
+    ctx.translate(tw / 2, th / 2);
+    if(rot) ctx.rotate(rot * Math.PI / 180);
+    var dw = sw * scale, dh = sh * scale;
+    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+    url = canvas.toDataURL('image/jpeg', q);
+    try{ canvas.width = 1; canvas.height = 1; }catch(e){}
+    var est = Math.floor(url.length * 0.75);  /* base64 → 원본 바이트 근사 */
+    if(est <= OCR_TARGET_BYTES) break;
+    if(q > 0.58){ q -= 0.1; }
+    else { scale *= 0.82; q = 0.7; }
   }
-  var loCut = Math.floor(n * 0.02), hiCut = Math.floor(n * 0.02);
-  var lo = 0, hi = 255, acc = 0;
-  for(var a=0; a<256; a++){ acc += hist[a]; if(acc > loCut){ lo = a; break; } }
-  acc = 0;
-  for(var b=255; b>=0; b--){ acc += hist[b]; if(acc > hiCut){ hi = b; break; } }
-  var hasRange = (hi - lo) >= 12;
-  var range = Math.max(1, hi - lo);
-  for(var k=0, p=0; k<d.length; k+=4, p++){
-    var v = hasRange ? ((gray[p] - lo) * 255 / range) : gray[p];
-    if(hasRange) v = (v - 128) * 1.28 + 132;
-    if(v < 0) v = 0; else if(v > 255) v = 255;
-    d[k] = d[k+1] = d[k+2] = v;
-    d[k+3] = 255;
-  }
-  ctx.putImageData(id, 0, 0);
-  return canvas;
+  return url;
 }
 
-function flattenOcrWords(data){
-  var map = {};
-  function visit(list){
-    if(!Array.isArray(list)) return;
-    list.forEach(function(w){
-      var t = String(w.text || '').toLowerCase().replace(/[^a-z']/g, '');
-      if(!t) return;
-      var c = (typeof w.confidence === 'number' && w.confidence >= 0) ? w.confidence / 100 : 0;
-      if(map[t] == null || c > map[t]) map[t] = c;
-    });
+/* 사진 1장 → POST /api/ocr. 실패 시 code/friendly 를 달아 throw */
+async function aiOcrPhoto(dataUrl){
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = null;
+  if(ctrl){
+    OCR.activeAbort = ctrl;
+    timer = setTimeout(function(){ try{ ctrl.abort(); }catch(_){} }, 45000);
   }
-  if(data && Array.isArray(data.blocks)){
-    data.blocks.forEach(function(bl){
-      (bl.paragraphs || []).forEach(function(pa){
-        (pa.lines || []).forEach(function(ln){ visit(ln.words); });
-      });
+  var res = null;
+  try{
+    res = await fetch(OCR_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl }),
+      signal: ctrl ? ctrl.signal : undefined
     });
+  }catch(err){
+    if(timer) clearTimeout(timer);
+    if(ctrl) OCR.activeAbort = null;
+    var ne = new Error('NETWORK_ERROR');
+    ne.code = 'NETWORK_ERROR';
+    ne.friendly = ocrFriendlyMessage('NETWORK_ERROR', '');
+    throw ne;
   }
-  return map;
+  if(timer) clearTimeout(timer);
+  if(ctrl) OCR.activeAbort = null;
+  var data = null;
+  try{ data = await res.json(); }catch(_){ data = null; }
+  if(res.ok && data && data.ok === true) return data;
+  var code = (data && data.code) ? String(data.code) : (res.status === 429 ? 'RATE_LIMIT' : 'SERVER_ERROR');
+  var er = new Error(code);
+  er.code = code;
+  er.status = res.status;
+  er.friendly = ocrFriendlyMessage(code, (data && data.message) ? String(data.message) : '');
+  throw er;
 }
 
 async function runOcrScan(){
@@ -1211,48 +1023,111 @@ async function runOcrScan(){
   ocrStepTo(0);
   ocrSetProgress('사진 준비 중…', 2, '사진 ' + total + '장에서 단어장 만드는 중…');
 
-  var worker;
-  try{
-    worker = await ensureOcrWorker();
-  }catch(e){
-    throw new Error('model_load_failed');
+  var wordMap = {}, wordOrder = [];
+  var sentMap = {}, sentOrder = [];
+  var skipped = 0, notes = [], perPhoto = [];
+  var notice = null;
+
+  for(var i=0;i<total;i++){
+    ocrStepTo(1);
+    ocrSetProgress('사진 ' + (i+1) + '/' + total + '장 준비 중…', 4 + (i / total) * 86);
+    var img = null;
+    try{ img = await loadPhotoImage(photos[i]); }
+    catch(e){
+      notice = { code: 'BAD_IMAGE', message: ocrFriendlyMessage('BAD_IMAGE', '') };
+      break;
+    }
+    var dataUrl = photoToJpegDataUrl(img, photos[i].rotation || 0);
+    ocrStepTo(1);
+    ocrSetProgress('사진 ' + (i+1) + '/' + total + '장 AI로 읽는 중…', 10 + ((i + 0.5) / total) * 82);
+    var out = null;
+    try{
+      out = await aiOcrPhoto(dataUrl);
+    }catch(e){
+      var code = (e && e.code) ? e.code : 'NETWORK_ERROR';
+      notice = { code: code, message: ocrFriendlyMessage(code, (e && e.friendly) ? e.friendly : '') };
+      break;
+    }
+    var ws = Array.isArray(out.words) ? out.words : [];
+    ws.forEach(function(w){
+      if(!w) return;
+      var en = String(w.en || '').trim().toLowerCase();
+      if(!en) return;
+      var item = {
+        en: en,
+        ko: String(w.ko || '').trim(),
+        pos: (POS_KEYS.indexOf(w.pos) >= 0) ? w.pos : 'N',
+        conf: (w.conf === 'high' || w.conf === 'low') ? w.conf : 'medium'
+      };
+      var prev = wordMap[en];
+      if(!prev){ wordMap[en] = item; wordOrder.push(en); }
+      else if((OCR_CONF_RANK[item.conf] || 0) > (OCR_CONF_RANK[prev.conf] || 0)) wordMap[en] = item;
+      else if(!prev.ko && item.ko) prev.ko = item.ko;
+    });
+    var ss = Array.isArray(out.sentences) ? out.sentences : [];
+    ss.forEach(function(s){
+      if(!s) return;
+      var en = String(s.en || '').replace(/\s+/g, ' ').trim();
+      if(!en) return;
+      var key = normSpeech(en) || en.toLowerCase();
+      var item = {
+        en: en,
+        ko: String(s.ko || '').trim(),
+        conf: (s.conf === 'high' || s.conf === 'low') ? s.conf : 'medium'
+      };
+      var prev = sentMap[key];
+      if(!prev){ sentMap[key] = item; sentOrder.push(key); }
+      else if((OCR_CONF_RANK[item.conf] || 0) > (OCR_CONF_RANK[prev.conf] || 0)) sentMap[key] = item;
+    });
+    skipped += Math.max(0, Math.round(Number(out.skippedCount) || 0));
+    if(out.notes) notes.push(String(out.notes));
+    perPhoto.push({ rotation: photos[i].rotation || 0 });
   }
 
-  var allText = '';
-  var confMap = {};
-  var perPhoto = [];
-  for(var i=0;i<total;i++){
-    OCR.hook = makeOcrLogger(i, total);
-    ocrStepTo(2);
-    ocrSetProgress('사진 ' + (i+1) + '/' + total + '장 읽는 중… 0%', 12 + (i / total) * 78);
-    var img = await loadPhotoImage(photos[i]);
-    var canvas = preprocessPhotoCanvas(img, photos[i].rotation || 0);
-    var res = await worker.recognize(canvas, {}, { text: true, blocks: true, hocr: false, tsv: false });
-    var data = (res && res.data) || {};
-    var txt = String(data.text || '');
-    allText += (allText ? '\n' : '') + txt;
-    perPhoto.push({ text: txt, confidence: data.confidence || 0, rotation: photos[i].rotation || 0 });
-    var cm = flattenOcrWords(data);
-    Object.keys(cm).forEach(function(kk){ if(confMap[kk] == null || cm[kk] > confMap[kk]) confMap[kk] = cm[kk]; });
-    OCR.hook = null;
-    try{ canvas.width = 1; canvas.height = 1; }catch(e){}
-  }
-  OCR.hook = null;
+  ocrStepTo(2);
+  ocrSetProgress('단어·핵심 문장을 정리하는 중…', 94);
+
+  var parsedWords = wordOrder.map(function(en){
+    var w = wordMap[en];
+    var confNum = (OCR_CONF_NUM[w.conf] != null) ? OCR_CONF_NUM[w.conf] : 0.72;
+    var hit = lookupWordKo(w.en);
+    var needsKo = !w.ko;
+    var isLow = (w.conf === 'low') || needsKo;
+    return {
+      en: w.en, pos: w.pos, ko: w.ko, ex: '',
+      conf: confNum, matched: !!hit, base: hit ? hit.base : w.en,
+      needsKo: needsKo, low: isLow
+    };
+  });
+  var parsedSents = sentOrder.map(function(k){ return { en: sentMap[k].en, ko: sentMap[k].ko }; });
 
   ocrStepTo(3);
-  ocrSetProgress('영어 단어·문장을 추려내는 중…', 92);
-  var parsed = parseOcrText(allText, confMap);
-
-  ocrStepTo(4);
-  ocrSetProgress('한글 뜻을 매칭하는 중…', 97);
+  ocrSetProgress('중복 합치기 · 마무리 중…', 98);
   var ms = Math.max(1, Math.round(performance.now() - t0));
-  return { parsed: parsed, ms: ms, perPhoto: perPhoto, rawText: allText };
+  return {
+    parsed: {
+      words: parsedWords,
+      sentences: parsedSents,
+      stats: {
+        rawTokens: parsedWords.length + parsedSents.length,
+        noise: 0, stop: 0,
+        excludedSentences: skipped,
+        excludedSentenceTexts: []
+      },
+      skipped: skipped,
+      notes: notes.join(' / ').slice(0, 200)
+    },
+    ms: ms,
+    perPhoto: perPhoto,
+    notice: notice
+  };
 }
 
 function finishOcrScan(out){
   clearDeckStorage();
   S.words = []; S.sentences = [];
   S.sampleId = null; lsDel('sampleId');
+  S.scanNotice = null;
   var parsed = out.parsed;
   var lowN = 0;
   parsed.words.forEach(function(w, idx){
@@ -1277,21 +1152,21 @@ function finishOcrScan(out){
   });
   var missingKo = parsed.words.filter(function(w){ return w.needsKo; }).length;
   S.scan = {
-    engine: 'tesseract', engineLabel: 'Tesseract.js · 로컬 OCR',
+    engine: 'gemini', engineLabel: 'Gemini AI · 서버 인식',
     sampleId: null, sampleIds: [], sampleTitle: '교재 사진',
     ms: out.ms, extracted: S.words.length, rawExtracted: parsed.stats.rawTokens,
     merged: 0, mergedWords: [],
     sentences: S.sentences.length, sentMerged: 0, sentMergedTexts: [],
     sentExcluded: parsed.stats.excludedSentences,
-    sentExcludedText: (parsed.stats.excludedSentenceTexts || []).join(' / '),
+    sentExcludedText: '',
     photoCount: photos.length,
     low: lowN,
-    excluded: parsed.stats.noise,
+    excluded: 0,
     excludedText: '',
-    stopWords: parsed.stats.stop,
+    stopWords: 0,
     missingKo: missingKo,
     rotations: out.perPhoto.map(function(p){ return p.rotation; }),
-    scenarioNote: '',
+    scenarioNote: parsed.notes ? ('AI 메모 · ' + parsed.notes) : '',
     at: new Date().toISOString()
   };
   lsSet('scan', JSON.stringify(S.scan));
@@ -1312,7 +1187,7 @@ function finishOcrScan(out){
 
 /* ================= state ================= */
 function blankStats(){ return { edited:0, confirmed:0, deleted:0, reported:0, added:0 }; }
-var S = { screen:'home', sampleId:null, scan:null, words:[], sentences:[], qc:{missing:0,wrongAdd:0,meaningErr:0}, reports:[], stats:blankStats(), report:null, quiz:null, wbId:null, wbNameDraft:null, wbDirty:false, tab2:'words' };
+var S = { screen:'home', sampleId:null, scan:null, scanNotice:null, words:[], sentences:[], qc:{missing:0,wrongAdd:0,meaningErr:0}, reports:[], stats:blankStats(), report:null, quiz:null, wbId:null, wbNameDraft:null, wbDirty:false, tab2:'words' };
 var editingId = null;
 var editingSid = null;
 var scanning = false;
@@ -1385,12 +1260,12 @@ function clearDeckStorage(){
 
 /* ================= toast ================= */
 var toastTimer = null;
-function toast(msg){
+function toast(msg, ms){
   var t = $('toast');
   t.textContent = msg;
   t.classList.add('show');
   if(toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, ms || 2200);
 }
 
 /* ================= navigation ================= */
@@ -1532,27 +1407,35 @@ async function startScan(){
   $('procBarFill').style.width = '0%';
   try{
     var out = await runOcrScan();
+    var nw = out.parsed.words.length, ns = out.parsed.sentences.length;
+    var soft = !!(out.notice && OCR_SOFT_CODES[out.notice.code]);
+    /* 한도·키 대기(소프트)가 아니고 결과도 없으면 1단계에 머물며 안내 (다시 시도 가능) */
+    if(out.notice && !soft && nw === 0 && ns === 0){
+      ov.hidden = true;
+      scanning = false;
+      toast(out.notice.message, 3400);
+      return;
+    }
     ocrStepAllDone();
-    ocrSetProgress('단어 ' + out.parsed.words.length + '개 · 핵심 문장 ' + out.parsed.sentences.length + '개', 100, '단어장 준비 완료!');
+    ocrSetProgress('단어 ' + nw + '개 · 핵심 문장 ' + ns + '개', 100, '단어장 준비 완료!');
     finishOcrScan(out);
+    if(out.notice) S.scanNotice = { code: out.notice.code, message: out.notice.message };
     await new Promise(function(r){ setTimeout(r, 300); });
     ov.hidden = true;
     scanning = false;
     go(2);
-    if(!out.parsed.words.length && !out.parsed.sentences.length){
-      toast('영어 글자를 찾지 못했어요 · 사진 방향(↻)을 확인해 보세요');
+    if(out.notice){
+      toast(out.notice.message, 3600);
+    } else if(!nw && !ns){
+      toast('영어 글자를 찾지 못했어요 · 사진 방향(↻)을 확인해 보세요', 3200);
     } else {
-      toast('사진에서 단어 ' + out.parsed.words.length + '개 인식 · 검수해 주세요');
+      toast('사진에서 단어 ' + nw + '개 인식 · 검수해 주세요');
     }
   }catch(e){
-    try{ console.warn('OCR 실패', e); }catch(_){}
-    if(OCR.worker){ try{ OCR.worker.terminate(); }catch(_){} OCR.worker = null; }
+    try{ console.warn('AI OCR 실패', e); }catch(_){}
     ov.hidden = true;
     scanning = false;
-    var isModel = (e && String(e.message || e).indexOf('model_load_failed') >= 0);
-    toast(isModel
-      ? '글자 인식 엔진을 불러오지 못했어요 · 인터넷 연결을 확인하고 다시 시도해 주세요'
-      : '사진을 읽지 못했어요 · 사진 방향(↻)을 돌리거나 다시 시도해 주세요');
+    toast('사진을 읽지 못했어요 · 잠시 뒤 다시 시도해 주세요', 3200);
   }
 }
 
@@ -1676,12 +1559,19 @@ function renderStep2(){
   $('pills').innerHTML = pillHtml;
 
   var pn = $('parseNote');
-  if(scan.engine === 'tesseract' && S.words.length === 0 && S.sentences.length === 0){
+  var emptyDeckNow = (S.words.length === 0 && S.sentences.length === 0);
+  if(S.scanNotice && S.scanNotice.message){
+    pn.hidden = false;
+    pn.textContent = S.scanNotice.message + (emptyDeckNow ? ' 아래 [＋ 단어 직접 추가]로 바로 넣을 수 있어요.' : '');
+    pn.setAttribute('data-code', S.scanNotice.code || '');
+  } else if(emptyDeckNow){
     pn.hidden = false;
     pn.textContent = '영어 글자를 찾지 못했어요. 사진 방향(↻)을 돌리거나 더 밝게 찍어 보세요. 아래 [＋ 단어 직접 추가]로 바로 넣을 수 있어요.';
+    pn.setAttribute('data-code', 'EMPTY');
   } else {
     pn.hidden = true;
     pn.textContent = '';
+    pn.removeAttribute('data-code');
   }
 
   var strip = $('reportsStrip');
@@ -1747,9 +1637,15 @@ function renderOcrLog(){
   $('qcout-wrongAdd').textContent = String(S.qc.wrongAdd);
   $('qcout-meaningErr').textContent = String(S.qc.meaningErr);
   var nonHidden = S.words.filter(function(w){ return w.status!=='hidden'; }).length;
-  $('qcExcl').textContent = '자동 제외 · 잡음 토큰 ' + (sc.excluded||0) + '개 · 불용어 ' + (sc.stopWords||0) + '개 · 문장 ' + (sc.sentExcluded||0) + '개(긴 지문·문제·불완전)' +
-    (sc.sentExcludedText ? ' — "' + sc.sentExcludedText + '"' : '');
-  var meta = '처리 ' + (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms · Tesseract.js 기기 안 인식) · 단어 ' + nonHidden + '개 · 핵심 문장 ' + S.sentences.length + '개';
+  var msVal = Number(sc.ms) || 0;
+  if(sc.engine === 'gemini'){
+    $('qcExcl').textContent = '자동 제외 · 긴 지문·문제·보기 ' + (sc.sentExcluded||0) + '건(AI가 건너뜀 · 서버 필터) · 잡음 토큰 ' + (sc.excluded||0) + '개 · 불용어 ' + (sc.stopWords||0) + '개' +
+      (sc.sentExcludedText ? ' — "' + sc.sentExcludedText + '"' : '');
+  } else {
+    $('qcExcl').textContent = '자동 제외 · 잡음 토큰 ' + (sc.excluded||0) + '개 · 불용어 ' + (sc.stopWords||0) + '개 · 문장 ' + (sc.sentExcluded||0) + '개(긴 지문·문제·불완전)' +
+      (sc.sentExcludedText ? ' — "' + sc.sentExcludedText + '"' : '');
+  }
+  var meta = '처리 ' + (msVal/1000).toFixed(2) + '초 (' + msVal + 'ms · ' + (sc.engine === 'gemini' ? 'Gemini AI 서버 인식' : 'OCR') + ') · 단어 ' + nonHidden + '개 · 핵심 문장 ' + S.sentences.length + '개';
   if(sc.missingKo) meta += ' · 뜻 입력 필요 ' + sc.missingKo + '개';
   if(sc.rawExtracted) meta += ' · 원문 토큰 ' + sc.rawExtracted + '개';
   if(sc.photoCount > 0) meta += ' · 사진 ' + sc.photoCount + '장';
@@ -1872,6 +1768,7 @@ function openWordbook(id, forQuiz){
   if(forQuiz && !hasActive && !hasSents){ toast('복습할 항목이 없어요'); return; }
   clearDeckStorage();
   S.words = []; S.sentences = [];
+  S.scanNotice = null;
   (wb.words||[]).forEach(function(w){
     var c = cloneJson(w);
     S.words.push(c);
@@ -2854,11 +2751,11 @@ function buildReportTxt(rep){
   var retryOk = (rep.wrong||[]).filter(function(w){ return w.status==='d1'; }).length;
   var todayLeft = (rep.wrong||[]).filter(function(w){ return w.status==='today'; }).length;
   var lines = [
-    '[나만믿어(영어) R1.3 · OCR 검증 결과 · 로컬 OCR 기록]',
+    '[나만믿어(영어) R1.4 · OCR 검증 결과 · AI OCR 기록]',
     '기록 시각: ' + fmtDateTime(rep.at) + ' (KST)',
     '원본 사진: ' + (sc.photoCount || 0) + '장',
     '복습 방식: ' + (rep.mode === 'ko-en' ? '한 → 영 말하기' : (rep.mode === 'listen' ? '듣기 · 따라 말하기' : '영 → 한')),
-    '엔진: Tesseract.js v5 · 브라우저 기기 안 무료 인식 (사진 외부 서버 전송 0)',
+    '엔진: Gemini AI (gemini-2.5-flash) · Vercel 서버리스 인식 (사진 무저장 · 인식 후 즉시 삭제)',
     '',
     '[추출 결과]',
     '- 추출 단어: ' + sc.extracted + '개',
@@ -2870,7 +2767,7 @@ function buildReportTxt(rep){
     '- 누락(보호자 실측): ' + qc.missing + '개',
     '- 잘못 추가(보호자 실측): ' + qc.wrongAdd + '개',
     '- 뜻 오류(보호자 실측): ' + qc.meaningErr + '개',
-    '- 처리 시간(로컬 OCR 실측): ' + (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms)',
+    '- 처리 시간(AI OCR 실측): ' + ((Number(sc.ms)||0)/1000).toFixed(2) + '초 (' + (Number(sc.ms)||0) + 'ms)',
     '',
     '[보호자 검수]',
     '- 수정 ' + st.edited + ' · 확인 완료 ' + st.confirmed + ' · 삭제 ' + st.deleted + ' · 이상해요 신고 ' + st.reported + ' · 직접 추가 ' + st.added,
@@ -2888,7 +2785,7 @@ function buildReportTxt(rep){
     '- 가칭 · KIPRIS 상표 확인 전',
     '- 월 7,900원 [가정] · 현재 시험판',
     '- 경쟁 앱 대비 우위 미검증',
-    '- R1.3 로컬 OCR(Tesseract.js) · 정식 가격/약관 미확정 (월 7,900원 가정)'
+    '- R1.4 AI OCR(Gemini) · 정식 가격/약관 미확정 (월 7,900원 가정)'
   ];
   return lines.join('\n');
 }
@@ -2958,8 +2855,8 @@ function renderReport(){
     ['잘못 추가 (보호자 실측)', qc.wrongAdd + '개'],
     ['뜻 오류 (보호자 실측)', qc.meaningErr + '개'],
     ['보호자 수정·확인·삭제·신고·추가', st.edited + ' · ' + st.confirmed + ' · ' + st.deleted + ' · ' + st.reported + ' · ' + st.added],
-    ['처리 시간 (로컬 OCR 실측)', (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms)'],
-    ['엔진', 'Tesseract.js (기기 안 무료 인식)']
+    ['처리 시간 (AI OCR 실측)', ((Number(sc.ms)||0)/1000).toFixed(2) + '초 (' + (Number(sc.ms)||0) + 'ms)'],
+    ['엔진', 'Gemini AI (Vercel 서버리스 · 사진 무저장)']
   ];
   $('ocrKv').innerHTML = rows.map(function(r){
     return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';
@@ -3032,6 +2929,7 @@ function resetSession(){
   clearDeckStorage();
   S.words = []; S.sentences = [];
   S.scan = null; lsDel('scan');
+  S.scanNotice = null;
   S.report = null; lsDel('report');
   S.quiz = null; ssDel('quiz');
   S.qc = { missing:0, wrongAdd:0, meaningErr:0 }; saveQc();

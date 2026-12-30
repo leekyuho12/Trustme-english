@@ -1,5 +1,5 @@
 /* 나만믿어(영어) PWA Service Worker — network-first (업데이트 즉시 반영, 오프라인 시 캐시 폴백) */
-const CACHE = 'namanmideo-pwa-v1';
+const CACHE = 'namanmideo-pwa-v2';
 const CORE = [
   '/',
   '/index.html',
@@ -34,6 +34,8 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.origin !== self.location.origin) return;
+  // R1.4: /api/ 요청(예: POST /api/ocr)은 서비스워커 캐시를 절대 거치지 않는다 (항상 네트워크)
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(req)
