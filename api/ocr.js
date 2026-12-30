@@ -29,9 +29,10 @@
  * 환경변수
  *   GEMINI_API_KEY   (필수) Gemini API 키
  *   GEMINI_MODEL     (선택) 기본 'gemini-2.5-flash'
- *                    ※ 2026-12-23 이 계정 키 실측: gemini-2.5-flash 는 HTTP 404
- *                      "신규 사용자 제공 종료" → gemini-3.5-flash-lite 사용 권장.
- *                      키 등록 시 GEMINI_MODEL 로 교체할 수 있게 해 두었다.
+ *                    ※ 2026-12-23 · 2026-12-30 이 계정 키 실측: gemini-2.5-flash 는
+ *                      HTTP 404 "신규 사용자 제공 종료" → GEMINI_MODEL=gemini-3.5-flash-lite
+ *                      (또는 gemini-3.1-flash-lite) 권장. 환경변수가 없고 기본 모델이
+ *                      404를 주면 FALLBACK_MODEL(gemini-3.5-flash-lite)로 1회만 자동 대체한다.
  *   DAILY_OCR_LIMIT  (선택) 인메모리 일일 호출 상한, 기본 200
  *   ALLOWED_ORIGINS  (선택) 같은 출처 외 추가 허용 Origin 목록(쉼표 구분)
  */
@@ -52,7 +53,15 @@ const DAILY_LIMIT = (function () {
 })();
 
 const DEFAULT_MODEL = 'gemini-2.5-flash';
+/* 기본 모델이 이 키에서 404(NOT_FOUND)로 막힐 때 1회만 자동 대체하는 검증 모델.
+ * 2026-12-30 실측(이 계정 GEMINI_API_KEY): gemini-2.5-flash → HTTP 404,
+ * gemini-3.5-flash-lite → HTTP 200(약 1.4~1.9초), gemini-3.1-flash-lite → HTTP 200.
+ * GEMINI_MODEL 이 설정되어 있으면 그 값만 사용한다(자동 대체 없음). */
+const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+
+/* 웜 인스턴스 기억: 기본 모델 404 확인 후 대체 모델로 고정 (콜드 스타트마다 1회 재확인) */
+let defaultModelFallback = '';
 
 /* ------------------------------------------------------------------ 일일 카운터 (인메모리 · KST 날짜 리셋) */
 
@@ -499,8 +508,17 @@ async function handler(req, res) {
     }
 
     /* 8) Gemini Vision 호출 — 이미지는 메모리에서만 전달하고 저장하지 않는다 */
-    const model = String(process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
-    const g = await callGemini(apiKey, model, img.mime, img.b64);
+    const envModel = String(process.env.GEMINI_MODEL || '').trim();
+    const model = envModel || defaultModelFallback || DEFAULT_MODEL;
+    let usedModel = model;
+    let g = await callGemini(apiKey, usedModel, img.mime, img.b64);
+    /* 환경변수 모델이 없고 기본 모델이 404(NOT_FOUND)면 실측 검증된 대체 모델로 1회만 재시도 */
+    if (g.kind === 'upstream_error' && g.status === 404 && !envModel && usedModel !== FALLBACK_MODEL) {
+      try { console.warn('[api/ocr] default model 404, fallback →', FALLBACK_MODEL); } catch (_) {}
+      usedModel = FALLBACK_MODEL;
+      g = await callGemini(apiKey, usedModel, img.mime, img.b64);
+      if (g.kind === 'ok') defaultModelFallback = FALLBACK_MODEL;
+    }
 
     if (g.kind === 'timeout' || g.kind === 'network') {
       return fail(res, g.kind === 'timeout' ? 504 : 502, 'NETWORK_ERROR',
@@ -515,7 +533,7 @@ async function handler(req, res) {
       }
       if (g.status === 404) {
         return fail(res, 502, 'MODEL_NOT_FOUND',
-          'AI 모델(' + model + ')을 사용할 수 없어요. 서버 GEMINI_MODEL 설정을 확인해 주세요.');
+          'AI 모델(' + usedModel + ')을 사용할 수 없어요. 서버 GEMINI_MODEL 설정을 확인해 주세요.');
       }
       return fail(res, 502, 'UPSTREAM_ERROR', '사진 인식 서비스에 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.');
     }
@@ -550,6 +568,8 @@ module.exports = handler;
 module.exports.__test = {
   dateKeyKST: dateKeyKST,
   resetDaily: function () { counterDay = ''; counterCount = 0; nowFn = function () { return Date.now(); }; },
+  resetModelFallback: function () { defaultModelFallback = ''; },
+  FALLBACK_MODEL: FALLBACK_MODEL,
   setNow: function (fn) { nowFn = fn; },
   setCount: function (dayKey, count) { counterDay = dayKey; counterCount = count; },
   getState: function () { return { dayKey: counterDay, count: counterCount, limit: DAILY_LIMIT }; },
