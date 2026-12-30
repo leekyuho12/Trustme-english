@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="나만믿어">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>나만믿어(영어) R1.2.2</title>
+<title>나만믿어(영어) R1.2.3</title>
 <style>
 *,*::before,*::after{ box-sizing:border-box; }
 :root{
@@ -355,6 +355,17 @@ main{ padding:0 16px; }
 .uz{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:172px; border:1.5px dashed var(--line2); border-radius:16px; background:var(--bg); color:var(--ink2); }
 .uz:active{ background:#F1F5F9; }
 .uz-ic{ font-size:30px; line-height:1; }
+/* R1.2.3 : 1단계 · 바로 찍기 + 앨범 올리기 2버튼 (점선 박스) */
+.up-box{ display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:10px; width:100%; min-height:172px; padding:16px 12px; border:1.5px dashed var(--line2); border-radius:16px; background:var(--bg); }
+.up-box.compact{ min-height:0; margin-top:8px; padding:8px; gap:6px; border-radius:14px; }
+.up-split{ display:flex; gap:8px; width:100%; min-width:0; }
+.up-btn{ flex:1 1 0; min-width:0; min-height:52px; padding:0 6px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--ink2); font-size:14px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; }
+.up-btn.up-cam{ border-color:var(--mint-soft); background:var(--mint-bg); color:var(--teal); }
+.up-btn:active{ transform:scale(.98); }
+.up-note{ text-align:center; font-size:12px; color:var(--sub); font-weight:600; }
+.up-box.compact .up-note{ display:none; }
+.up-box.full .up-btn{ opacity:.55; background:var(--bg); border-color:var(--line); color:var(--sub); }
+.up-box.full .up-note{ display:block; }
 .uz-t{ font-size:15px; font-weight:800; }
 .uz-s{ font-size:12px; color:var(--sub); font-weight:600; }
 .add-more{ aspect-ratio:1/1; border-radius:12px; border:1.5px dashed var(--line2); background:var(--bg); color:var(--sub); font-weight:700; font-size:13px; display:grid; place-items:center; padding:0; }
@@ -481,14 +492,14 @@ main{ padding:0 16px; }
     <!-- STEP 1 : 촬영 -->
     <section class="screen" data-screen="1" id="screen1" hidden>
       <div class="card upload-card">
-        <div id="uploadEmpty">
-          <button type="button" class="uz" id="pickPhotoBtn" data-testid="pick-photo-btn">
-            <span class="uz-ic" aria-hidden="true">📷</span>
-            <span class="uz-t">사진 올리기</span>
-            <span class="uz-s">최대 5장</span>
-          </button>
-        </div>
         <div class="thumb-grid" id="photoThumbs" data-testid="photo-thumbs" hidden></div>
+        <div class="up-box" id="uploadBox" data-testid="upload-box">
+          <div class="up-split">
+            <button type="button" class="up-btn up-cam" id="cameraBtn" data-testid="camera-btn">📷 바로 찍기</button>
+            <button type="button" class="up-btn up-album" id="albumBtn" data-testid="album-btn">🖼️ 앨범 올리기</button>
+          </div>
+          <div class="up-note" id="uploadNote" data-testid="upload-note">최대 5장 · 여러 장은 앨범에서 한 번에</div>
+        </div>
       </div>
       <button class="btn btn-primary btn-block btn-lg scan-cta" id="scanBtn" data-testid="scan-btn" type="button">단어장 만들기</button>
 
@@ -748,6 +759,7 @@ main{ padding:0 16px; }
   </main>
 </div>
 
+<input type="file" id="cameraInput" data-testid="camera-input" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileInput" data-testid="file-input" accept="image/*" multiple hidden>
 
 <div class="overlay" id="processing" data-testid="processing" hidden>
@@ -1118,7 +1130,10 @@ function renderStep1(){
 
 function renderPhotos(){
   var n = photos.length;
-  $('uploadEmpty').hidden = n > 0;
+  var box = $('uploadBox');
+  box.classList.toggle('compact', n > 0);
+  box.classList.toggle('full', n >= MAX_PHOTOS);
+  $('uploadNote').textContent = n >= MAX_PHOTOS ? ('사진 ' + n + '/' + MAX_PHOTOS + ' · 최대 ' + MAX_PHOTOS + '장까지 담았어요') : '최대 5장 · 여러 장은 앨범에서 한 번에';
   var grid = $('photoThumbs');
   grid.innerHTML = '';
   if(n > 0){
@@ -1132,16 +1147,6 @@ function renderPhotos(){
         '<button type="button" class="thumb-x" data-thumb-del="' + i + '" data-testid="thumb-del-' + i + '" aria-label="' + (i+1) + '번 사진 삭제"><span aria-hidden="true">✕</span></button>';
       grid.appendChild(d);
     });
-    if(n < MAX_PHOTOS){
-      var add = document.createElement('button');
-      add.type = 'button';
-      add.className = 'add-more';
-      add.id = 'addMoreBtn';
-      add.setAttribute('data-testid', 'add-more-btn');
-      add.textContent = '＋ 추가';
-      add.addEventListener('click', function(){ $('fileInput').click(); });
-      grid.appendChild(add);
-    }
   }
   grid.hidden = n === 0;
 }
@@ -2801,9 +2806,17 @@ function init(){
   $('studyList').addEventListener('click', onWbListClick);
   $('toStudyBtn').addEventListener('click', function(){ go('study'); });
 
-  $('pickPhotoBtn').addEventListener('click', function(){
+  $('cameraBtn').addEventListener('click', function(){
+    if(photos.length >= MAX_PHOTOS){ toast('사진은 최대 ' + MAX_PHOTOS + '장까지예요'); return; }
+    $('cameraInput').click();
+  });
+  $('albumBtn').addEventListener('click', function(){
     if(photos.length >= MAX_PHOTOS){ toast('사진은 최대 ' + MAX_PHOTOS + '장까지예요'); return; }
     $('fileInput').click();
+  });
+  $('cameraInput').addEventListener('change', function(){
+    handleFiles($('cameraInput').files);
+    try{ $('cameraInput').value = ''; }catch(e){}
   });
   $('fileInput').addEventListener('change', function(){
     handleFiles($('fileInput').files);
