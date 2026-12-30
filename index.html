@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="나만믿어">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>나만믿어(영어) R1.2.3</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<title>나만믿어(영어) R1.3</title>
 <style>
 *,*::before,*::after{ box-sizing:border-box; }
 :root{
@@ -97,16 +98,6 @@ main{ padding:0 16px; }
 .trust-note{ display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px; }
 .chip{ font-size:11px; font-weight:600; color:var(--sub); background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px 9px; }
 
-/* sample buttons */
-.sample-list{ display:flex; flex-direction:column; gap:8px; }
-.sample{ display:flex; align-items:center; gap:10px; width:100%; min-height:64px; text-align:left; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; box-shadow:var(--sh-s); transition:border-color .15s, background .15s; }
-.sample .s-num{ font-size:18px; font-weight:800; color:var(--teal); width:22px; flex:0 0 auto; text-align:center; }
-.sample .s-body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.sample .s-title{ font-size:14px; font-weight:800; color:var(--ink); letter-spacing:-.01em; }
-.sample .s-meta{ font-size:11.5px; color:var(--sub); font-weight:600; }
-.sample .s-check{ width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line2); display:grid; place-items:center; color:transparent; font-size:12px; font-weight:800; flex:0 0 auto; }
-.sample.on{ border-color:var(--mint); background:var(--mint-bg); }
-.sample.on .s-check{ background:var(--teal); border-color:var(--teal); color:#fff; }
 
 /* sticky CTA */
 .cta-bar{ position:sticky; bottom:0; z-index:20; margin:14px -16px 0; padding:10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg, rgba(248,250,252,0) 0%, var(--bg) 26%); }
@@ -276,8 +267,6 @@ main{ padding:0 16px; }
 .thumb-x:active span{ transform:scale(.92); }
 .thumb-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; }
 .thumb-foot-txt{ font-size:11.5px; color:var(--sub); font-weight:600; min-width:0; }
-.combo-hint{ margin-top:8px; font-size:12px; font-weight:700; color:var(--teal-d); background:var(--mint-bg); border:1px solid var(--mint-soft); border-radius:10px; padding:7px 10px; line-height:1.45; }
-.combo-hint b{ font-weight:800; color:var(--teal); }
 .pills .pill.merge{ color:#4338CA; background:#EEF2FF; border-color:#C7D2FE; }
 
 .wb-section{ margin:0 0 10px; padding:0; }
@@ -372,16 +361,6 @@ main{ padding:0 16px; }
 .add-more:active{ background:#F1F5F9; }
 .btn-lg{ min-height:54px; font-size:16px; border-radius:14px; }
 .scan-cta{ margin-top:12px; }
-.samples-fold{ margin-top:14px; }
-.samples-fold summary{ list-style:none; display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px; font-size:13px; font-weight:700; color:var(--sub); cursor:pointer; }
-.samples-fold summary::-webkit-details-marker{ display:none; }
-.samples-fold summary::after{ content:'▾'; font-size:11px; transition:transform .2s; }
-.samples-fold[open] summary::after{ transform:rotate(180deg); }
-.sample-row{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:2px; }
-.sample-chip{ display:flex; align-items:center; justify-content:center; gap:4px; min-height:48px; padding:0 6px; border-radius:12px; border:1.5px solid var(--line); background:#fff; font-size:12.5px; font-weight:800; color:var(--ink2); white-space:nowrap; overflow:hidden; }
-.sample-chip .sc-num{ font-size:12.5px; font-weight:800; }
-.sample-chip.on{ border-color:var(--mint); background:var(--mint-bg); color:var(--teal); }
-.combo-hint{ margin-top:8px; text-align:center; font-size:12px; font-weight:700; color:var(--teal-d); background:var(--mint-bg); border:1px solid var(--mint-soft); border-radius:10px; padding:7px 10px; }
 .wb-entry{ margin-top:12px; color:var(--ink2); }
 
 /* segmented tabs (step2 · step3) */
@@ -424,6 +403,21 @@ main{ padding:0 16px; }
 .wb-meta{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wb-actions .btn-primary{ flex:1.2; }
 
+/* ===================== R1.3 : 실제 OCR(Tesseract.js) · 체험 예시 제거 · 90° 회전 ===================== */
+.thumb-rot{ position:absolute; left:0; bottom:0; width:44px; height:44px; padding:0; border:0; background:transparent; display:grid; place-items:center; z-index:2; }
+.thumb-rot span{ width:24px; height:24px; border-radius:50%; background:rgba(15,23,42,.78); color:#fff; font-size:15px; line-height:1; display:grid; place-items:center; box-shadow:0 1px 4px rgba(15,23,42,.3); }
+.thumb-rot:active span{ transform:scale(.92); }
+.thumb-rotdeg{ position:absolute; right:6px; bottom:6px; padding:1px 6px; border-radius:999px; background:rgba(15,23,42,.78); color:#fff; font-size:10px; font-weight:800; line-height:1.4; pointer-events:none; }
+.proc-bar{ height:8px; background:#E2E8F0; border-radius:99px; overflow:hidden; margin:2px 0 12px; }
+.proc-bar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--teal),var(--mint)); border-radius:99px; transition:width .2s ease; }
+.proc-sub{ margin:-4px 0 8px !important; }
+.quick-ko{ display:flex; gap:6px; margin-top:8px; }
+.quick-ko input{ flex:1; min-width:0; min-height:44px; border:1.5px solid var(--coral-line); border-radius:10px; padding:8px 10px; font-size:14.5px; background:#fff; outline:none; }
+.quick-ko input:focus{ border-color:var(--mint); box-shadow:0 0 0 3px rgba(20,184,166,.15); }
+.quick-ko .btn{ flex:0 0 auto; padding:0 14px; }
+.wko.need{ color:var(--coral-d); font-size:13.5px; font-weight:700; }
+.scard .sko.need{ color:var(--coral-d); font-weight:700; }
+.parse-note{ margin-top:10px; font-size:12.5px; font-weight:700; color:var(--coral-d); background:var(--coral-soft); border:1px solid var(--coral-line); border-radius:12px; padding:10px 12px; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -434,7 +428,7 @@ main{ padding:0 16px; }
       <div class="brand">
         <span class="brand-ic" aria-hidden="true">📘</span>
         <span class="brand-name">나만믿어(영어)</span>
-        <span class="brand-tag">데모</span>
+        <span class="brand-tag">로컬 OCR</span>
       </div>
     </div>
     <ol class="stepper" id="stepper" aria-label="4단계 진행" hidden>
@@ -474,7 +468,7 @@ main{ padding:0 16px; }
           <span class="hc-arrow" aria-hidden="true">›</span>
         </button>
       </div>
-      <div class="foot-mini home-foot" data-testid="home-foot">데모 엔진 · 이 기기에만 저장</div>
+      <div class="foot-mini home-foot" data-testid="home-foot">기기 안 무료 인식 · 이 기기에만 저장</div>
     </section>
 
     <!-- STUDY : 공부 시작하기 -->
@@ -483,8 +477,7 @@ main{ padding:0 16px; }
       <div id="studyList" class="wb-list" data-testid="study-list"></div>
       <div id="studyEmpty" class="card study-empty" data-testid="study-empty" hidden>
         <div class="se-title">아직 단어장이 없어요</div>
-        <button class="btn btn-primary btn-block" id="studySampleBtn" data-testid="study-sample-btn" type="button">샘플로 체험하기</button>
-        <button class="btn btn-soft btn-block" id="studyPhotoBtn" data-testid="study-photo-btn" type="button">📸 사진으로 단어장 만들기</button>
+        <button class="btn btn-primary btn-block" id="studyPhotoBtn" data-testid="study-photo-btn" type="button">📸 사진으로 단어장 만들기</button>
       </div>
       <button class="btn btn-ghost btn-block" id="studyNewBtn" data-testid="study-new-btn" type="button" hidden>＋ 사진으로 새 단어장 만들기</button>
     </section>
@@ -503,19 +496,14 @@ main{ padding:0 16px; }
       </div>
       <button class="btn btn-primary btn-block btn-lg scan-cta" id="scanBtn" data-testid="scan-btn" type="button">단어장 만들기</button>
 
-      <details class="samples-fold" id="samplesFold" data-testid="samples-fold">
-        <summary data-testid="samples-summary">샘플로 체험하기 <span id="sampleSelNote"></span></summary>
-        <div class="sample-row" id="sampleList"></div>
-        <div class="combo-hint" id="comboHint" data-testid="combo-hint" hidden></div>
-      </details>
-
       <button class="btn btn-ghost btn-block wb-entry" id="toStudyBtn" data-testid="to-study-btn" type="button">📚 내 단어장 <span id="wbCount" data-testid="wb-count">0</span>개 →</button>
-      <div class="foot-mini" data-testid="foot-mini">데모 엔진 · 기기 저장</div>
+      <div class="foot-mini" data-testid="foot-mini">기기 안 무료 인식 · 기기에만 저장</div>
     </section>
 
     <!-- STEP 2 : 검수 -->
     <section class="screen" data-screen="2" id="screen2" hidden>
       <div class="pills" id="pills" data-testid="pills"></div>
+      <div class="parse-note" id="parseNote" data-testid="parse-note" hidden></div>
       <div class="report-strip" id="reportsStrip" data-testid="reports-strip" hidden></div>
 
       <div class="card wb-save-card" data-testid="wb-save-card">
@@ -605,7 +593,7 @@ main{ padding:0 16px; }
       <details class="card ocr-log" id="ocrLog" data-testid="ocr-log">
         <summary><span>OCR 품질 체크로그</span></summary>
         <div class="ocr-body">
-          <div class="qc-intro">데모 엔진 예상값이 채워져 있어요. 실제로 본 대로 +/− 해 주세요.</div>
+          <div class="qc-intro">사진에서 실제로 읽은 결과예요. 원본과 비교해 본 대로 +/− 해 주세요.</div>
           <div class="qc-row">
             <div class="qc-lab"><b>누락</b><small>원본에 있는데 빠진 단어</small></div>
             <div class="stepper-ctl">
@@ -741,7 +729,7 @@ main{ padding:0 16px; }
       </div>
 
       <div class="card" id="ocrSummary" data-testid="ocr-summary" style="margin-top:10px">
-        <div class="card-head"><h2>OCR 시험 로그</h2><span class="sec-sub" id="ocrEngineNote">데모 엔진</span></div>
+        <div class="card-head"><h2>OCR 시험 로그</h2><span class="sec-sub" id="ocrEngineNote">Tesseract.js · 기기 안 무료 인식</span></div>
         <dl class="kv" id="ocrKv" data-testid="ocr-kv"></dl>
         <button class="btn btn-primary btn-block" id="copyBtn" data-testid="copy-report-btn" type="button">검증 결과 복사 (TXT)</button>
         <div class="report-note" id="reportNote" data-testid="report-note" hidden></div>
@@ -749,7 +737,7 @@ main{ padding:0 16px; }
       </div>
 
       <div class="foot-note">
-        <div class="foot-mini" data-testid="foot-notice">데모 엔진 · 기기 저장</div>
+        <div class="foot-mini" data-testid="foot-notice">기기 안 무료 인식 · 이 기기에만 저장</div>
       </div>
 
       <div class="cta-bar">
@@ -767,14 +755,15 @@ main{ padding:0 16px; }
     <div class="scanbox"><div class="scanline" aria-hidden="true"></div><span aria-hidden="true">📄</span></div>
     <div class="proc-title" id="procTitle">단어장 만드는 중…</div>
     <div class="proc-sub" id="procSub" data-testid="proc-sub" hidden></div>
+    <div class="proc-bar"><i id="procBarFill" data-testid="proc-bar-fill"></i></div>
     <ul class="proc-steps" id="procSteps">
-      <li>이미지 검증 · 최대 5장</li>
+      <li>사진 준비 · 최대 5장</li>
+      <li>글자 인식 모델 준비</li>
+      <li>사진 속 영어 읽기</li>
       <li>단어·핵심 문장 추출</li>
-      <li>겹치는 항목 자동 합침</li>
-      <li>긴 지문·문제 자동 제외</li>
-      <li>신뢰도 0.8 미만 → 확인 필요</li>
+      <li>한글 뜻 자동 매칭</li>
     </ul>
-    <div class="proc-note">데모 엔진</div>
+    <div class="proc-note">기기 안 무료 인식 · Tesseract.js</div>
   </div>
 </div>
 
@@ -833,92 +822,503 @@ function sentenceRejectReason(text){
   return null;
 }
 
-var SAMPLES = [
-  {
-    id:'s1', num:'\u2460', short:'동물·과일', title:'초등 2학년 동물·과일 프린트',
-    meta:'단어 10 · 문장 3 · 확인 필요 1',
-    excluded:['The dog is cute.'],
-    excludedSentences:['The dog runs in the park with his friends every sunny morning and they play together.'],
-    expected:{ missing:0, wrongAdd:0, meaningErr:0 },
-    scenarioNote:'확인 필요 1(elephant 0.64 흐림) · 문장형 "The dog is cute." 자동 제외 1 · 긴 지문(15단어) 자동 제외 1',
-    words:[
-      { en:'cat', pos:'N', ko:'고양이', ex:'The cat sleeps on the sofa.', conf:0.98 },
-      { en:'dog', pos:'N', ko:'강아지', ex:'My dog likes to run.', conf:0.97 },
-      { en:'bird', pos:'N', ko:'새', ex:'A bird sings in the tree.', conf:0.96 },
-      { en:'fish', pos:'N', ko:'물고기', ex:'The fish swims in the water.', conf:0.95 },
-      { en:'rabbit', pos:'N', ko:'토끼', ex:'The rabbit has long ears.', conf:0.94 },
-      { en:'apple', pos:'N', ko:'사과', ex:'I eat an apple every day.', conf:0.98 },
-      { en:'banana', pos:'N', ko:'바나나', ex:'The banana is yellow.', conf:0.97 },
-      { en:'grape', pos:'N', ko:'포도', ex:'These grapes are sweet.', conf:0.93 },
-      { en:'peach', pos:'N', ko:'복숭아', ex:'The peach is soft and sweet.', conf:0.91 },
-      { en:'elephant', pos:'N', ko:'코끼리', ex:'The elephant is very big.', conf:0.64 }
-    ],
-    sentences:[
-      { en:'I like sweet apples.', ko:'나는 달콤한 사과를 좋아해요.' },
-      { en:'The cat is sleeping.', ko:'고양이가 자고 있어요.' },
-      { en:'Can I see the dog?', ko:'강아지를 봐도 돼요?' }
-    ]
-  },
-  {
-    id:'s2', num:'\u2461', short:'필수 동사', title:'학원 필수 동사 10개',
-    meta:'단어 10 · 문장 2 · 뜻 오류 1',
-    excluded:[],
-    excludedSentences:["1. 다음 중 'write'의 뜻으로 알맞은 것은? ① 읽다 ② 쓰다"],
-    expected:{ missing:0, wrongAdd:0, meaningErr:1 },
-    scenarioNote:'뜻 오류 1(borrow → "빌려주다"로 잘못 추출 · 실제 뜻 "빌리다") · 문제·보기 자동 제외 1',
-    words:[
-      { en:'run', pos:'V', ko:'달리다', ex:'I run in the park.', conf:0.96 },
-      { en:'jump', pos:'V', ko:'뛰다', ex:'Frogs jump very high.', conf:0.95 },
-      { en:'eat', pos:'V', ko:'먹다', ex:'We eat lunch at noon.', conf:0.97 },
-      { en:'drink', pos:'V', ko:'마시다', ex:'I drink water after running.', conf:0.96 },
-      { en:'read', pos:'V', ko:'읽다', ex:'She likes to read books.', conf:0.95 },
-      { en:'write', pos:'V', ko:'쓰다', ex:'Please write your name here.', conf:0.93 },
-      { en:'listen', pos:'V', ko:'듣다', ex:'I listen to music every night.', conf:0.94 },
-      { en:'speak', pos:'V', ko:'말하다', ex:'Can you speak slowly?', conf:0.92 },
-      { en:'borrow', pos:'V', ko:'빌려주다', ex:'I borrow a book from the library.', conf:0.91 },
-      { en:'return', pos:'V', ko:'돌려주다', ex:'Please return the book tomorrow.', conf:0.90 }
-    ],
-    sentences:[
-      { en:'I write in my notebook.', ko:'나는 공책에 써요.' },
-      { en:'She reads a book every day.', ko:'그녀는 매일 책을 읽어요.' }
-    ]
-  },
-  {
-    id:'s3', num:'\u2462', short:'손글씨', title:'손글씨·흐린 사진 테스트',
-    meta:'단어 10 · 문장 2 · 확인 필요 2',
-    excluded:[],
-    excludedSentences:['Today is Monday. I go to school with my friend.'],
-    expected:{ missing:1, wrongAdd:1, meaningErr:0 },
-    scenarioNote:'누락 1(tape) · 잘못 추가 1(glue) · 확인 필요 2(schoolbag 0.62, crayon 0.58) · 다른 샘플과 겹침 2(apple, write) · 두 문장(지문) 자동 제외 1',
-    words:[
-      { en:'pencil', pos:'N', ko:'연필', ex:'I write with a pencil.', conf:0.93 },
-      { en:'eraser', pos:'N', ko:'지우개', ex:'This eraser is pink.', conf:0.91 },
-      { en:'notebook', pos:'N', ko:'공책', ex:'Open your notebook, please.', conf:0.88 },
-      { en:'ruler', pos:'N', ko:'자', ex:'Use a ruler to draw a line.', conf:0.86 },
-      { en:'schoolbag', pos:'N', ko:'책가방', ex:'My schoolbag is heavy.', conf:0.62 },
-      { en:'crayon', pos:'N', ko:'크레용', ex:'I color with a crayon.', conf:0.58 },
-      { en:'scissors', pos:'N', ko:'가위', ex:'These scissors are sharp.', conf:0.84 },
-      { en:'glue', pos:'N', ko:'풀', ex:'I use glue to stick paper.', conf:0.81 },
-      { en:'write', pos:'V', ko:'쓰다', ex:'Write your name in the notebook.', conf:0.90 },
-      { en:'apple', pos:'N', ko:'사과', ex:'Draw an apple next to the pencil.', conf:0.88 }
-    ],
-    sentences:[
-      { en:"Let's play together!", ko:'같이 놀자!' },
-      { en:'I like sweet apples.', ko:'나는 달콤한 사과를 좋아해요.' }
-    ]
+/* ================= R1.3 : 내장 초등·기초 영한 미니 사전 (1,524단어) ================= */
+var EN_KO_RAW = 'apple|사과,cat|고양이,dog|강아지,sun|해,book|책,happy|행복한,milk|우유,star|별,cloud|구름,bear|곰,red|빨간색,blue|파란색,fish|물고기,bird|새,cake|케이크,egg|달걀,hat|모자,cup|컵,tree|나무,moon|달,rain|비,snow|눈,bus|버스,bed|침대,pen|펜,box|상자,leg|다리,hand|손,face|얼굴,smile|미소,water|물,fire|불,door|문,shoe|신발,car|자동차,rice|밥,pig|돼지,cow|소,sheep|양,duck|오리,chicken|닭,horse|말,lion|사자,mouse|쥐,frog|개구리,bee|꿀벌,ant|개미,fox|여우,wolf|늑대,deer|사슴,snake|뱀,turtle|거북,seal|물개,whale|고래,dolphin|돌고래,shark|상어,crab|게,octopus|문어,snail|달팽이,spider|거미,owl|올빼미,eagle|독수리,chick|병아리,goat|염소,zebra|얼룩말,giraffe|기린,panda|판다,koala|코알라,camel|낙타,squirrel|다람쥐,hedgehog|고슴도치,goldfish|금붕어,dragonfly|잠자리,grasshopper|메뚜기,ladybug|무당벌레,parrot|앵무새,bat|박쥐,hippo|하마,worm|지렁이,swan|백조,rooster|수탉,calf|송아지,hamster|햄스터,black|검은색,white|흰색,green|초록색,pink|분홍색,brown|갈색,gray|회색,gold|금색,dark|어두운,bright|밝은,round|둥근,square|네모난,circle|동그라미,line|선,dot|점,heart|심장,big|큰,small|작은,long|긴,short|짧은,tall|키 큰,high|높은,thick|두꺼운,heavy|무거운,light|가벼운,fast|빠른,slow|느린,hot|뜨거운,cold|차가운,warm|따뜻한,new|새로운,old|오래된,young|어린,cute|귀여운,pretty|예쁜,clean|깨끗한,dirty|더러운,good|좋은,bad|나쁜,easy|쉬운,hard|어려운,soft|부드러운,strong|힘센,full|가득한,empty|빈,open|열린,one|하나,two|둘,three|셋,four|넷,five|다섯,six|여섯,seven|일곱,eight|여덟,nine|아홉,ten|열,twenty|스물,hundred|백,first|첫째,many|많은,few|적은,all|모두,half|반,number|숫자,more|더,mom|엄마,dad|아빠,mother|어머니,father|아버지,grandma|할머니,grandpa|할아버지,baby|아기,boy|남자아이,girl|여자아이,man|남자,woman|여자,son|아들,daughter|딸,uncle|삼촌·외삼촌,aunt|이모·고모,cousin|사촌,parents|부모님,child|아이,teacher|선생님,student|학생,people|사람들,name|이름,bread|빵,jam|잼,soup|수프,salad|샐러드,noodle|국수,meat|고기,pork|돼지고기,beef|소고기,ham|햄,sausage|소시지,sandwich|샌드위치,hamburger|햄버거,hotdog|핫도그,potato|감자,tomato|토마토,carrot|당근,onion|양파,corn|옥수수,bean|콩,grape|포도,peach|복숭아,pear|배(과일),cherry|체리,lemon|레몬,melon|멜론,watermelon|수박,pineapple|파인애플,juice|주스,tea|차,coffee|커피,candy|사탕,ice|얼음,sugar|설탕,salt|소금,oil|기름,honey|꿀,flour|밀가루,donut|도넛,pie|파이,pancake|팬케이크,popcorn|팝콘,snack|간식,lunch|점심,dinner|저녁 식사,food|음식,meal|식사,seafood|해산물,head|머리,hair|머리카락,ear|귀,eye|눈(얼굴),nose|코,mouth|입,tooth|이,neck|목,shoulder|어깨,arm|팔,finger|손가락,knee|무릎,foot|발,back|등,belly|배(몸통),skin|피부,bone|뼈,blood|피,brain|뇌,voice|목소리,body|몸,sick|아픈,tired|피곤한,sleepy|졸린,hungry|배고픈,thirsty|목마른,healthy|건강한,medicine|약,cough|기침,fever|열(고열),wind|바람,storm|폭풍,fog|안개,sky|하늘,sea|바다,river|강,lake|호수,pond|연못,hill|언덕,beach|해변,island|섬,forest|숲,field|들판,grass|풀,leaf|잎,branch|가지,root|뿌리,seed|씨앗,soil|흙,rock|바위,sand|모래,sunny|화창한,cloudy|흐린,spring|봄,autumn|가을,season|계절,weather|날씨,earth|지구,world|세계,nature|자연,air|공기,sunlight|햇빛,morning|아침,night|밤,day|낮,house|집,room|방,wall|벽,floor|바닥,roof|지붕,stairs|계단,chair|의자,table|탁자,sofa|소파,lamp|램프,clock|시계,phone|전화기,radio|라디오,fridge|냉장고,spoon|숟가락,fork|포크,knife|칼,plate|접시,bowl|그릇,pot|냄비,bottle|병,glass|유리잔,towel|수건,soap|비누,comb|빗,shampoo|샴푸,toothbrush|칫솔,toothpaste|치약,toilet|변기,bathtub|욕조,shower|샤워기,sink|세면대,blanket|담요,curtain|커튼,shelf|선반,drawer|서랍,closet|옷장,basket|바구니,bag|가방,key|열쇠,fence|울타리,gate|대문,bathroom|화장실,yard|마당,garage|차고,paper|종이,card|카드,letter|편지,map|지도,picture|그림,photo|사진,toy|장난감,doll|인형,ball|공,balloon|풍선,kite|연,robot|로봇,blocks|블록,puzzle|퍼즐,drum|드럼,bell|종,coin|동전,money|돈,gift|선물,button|단추,scissors|가위,class|학급,classroom|교실,lesson|수업,homework|숙제,test|시험,question|질문,answer|대답,story|이야기,song|노래,game|놀이,art|미술,math|수학,science|과학,english|영어,crayon|크레용,paint|물감,eraser|지우개,notebook|공책,chalkboard|칠판,word|단어,shirt|셔츠,pants|바지,skirt|치마,dress|드레스,coat|코트,jacket|재킷,sweater|스웨터,socks|양말,glove|장갑,scarf|목도리,pocket|주머니,watch|손목시계,ring|반지,glasses|안경,go|가다,come|오다,run|달리다,walk|걷다,jump|뛰어오르다,sit|앉다,stand|서다,sleep|자다,eat|먹다,drink|마시다,sing|노래하다,dance|춤추다,play|놀다,read|읽다,write|쓰다,draw|그리다,swim|수영하다,fly|날다,climb|오르다,close|닫다,push|밀다,pull|당기다,throw|던지다,catch|잡다,give|주다,take|가져가다,get|얻다,make|만들다,help|돕다,love|사랑하다,like|좋아하다,want|원하다,need|필요하다,know|알다,think|생각하다,see|보다,look|쳐다보다,listen|듣다,speak|말하다,talk|이야기 나누다,wash|씻다,wake|깨다,cry|울다,laugh|웃다,kiss|뽀뽀하다,hug|안아 주다,touch|만지다,smell|냄새 맡다,taste|맛보다,cook|요리하다,bake|굽다,cut|자르다,fold|접다,buy|사다,sell|팔다,wait|기다리다,find|찾다,lose|잃어버리다,win|이기다,try|해 보다,stop|멈추다,start|시작하다,finish|끝내다,live|살다,grow|자라다,change|바꾸다,fix|고치다,build|짓다,dig|파다,plant|심다,dry|말리다,count|세다,show|보여 주다,ride|타다,drive|운전하다,follow|따라가다,turn|돌다,park|공원,zoo|동물원,shop|가게,market|시장,bank|은행,farm|농장,pool|수영장,cafe|카페,bakery|빵집,station|역,airport|공항,city|도시,town|마을,street|거리,road|도로,path|오솔길,playground|놀이터,country|나라,tower|높은 빌딩,desert|사막,monday|월요일,tuesday|화요일,wednesday|수요일,thursday|목요일,friday|금요일,saturday|토요일,sunday|일요일,today|오늘,hour|시,minute|분,early|일찍,late|늦게,always|항상,again|다시,last|마지막,next|다음,before|전에,after|후에,now|지금,time|시간,week|주,dream|꿈,rabbit|토끼,banana|바나나,orange|오렌지,window|창문,school|학교,pencil|연필,flower|꽃,cookie|쿠키,sister|자매(언니·누나),brother|형제(오빠·형),summer|여름,winter|겨울,yellow|노란색,purple|보라색,friend|친구,family|가족,music|음악,soccer|축구,doctor|의사,police|경찰,butter|버터,cheese|치즈,garden|정원,bridge|다리(강 위),mirror|거울,pillow|베개,bubble|비눗방울,ribbon|리본,castle|성,planet|행성,kitchen|부엌,tiger|호랑이,monkey|원숭이,desk|책상,pizza|피자,nurse|간호사,farmer|농부,pilot|조종사,chef|셰프,singer|가수,dancer|무용가,artist|화가,writer|작가,actor|배우,driver|운전기사,sailor|선원,baker|제빵사,firefighter|소방관,dentist|치과 의사,scientist|과학자,engineer|기술자,lawyer|변호사,reporter|기자,postman|집배원,waiter|웨이터,carpenter|목수,gardener|정원사,librarian|사서,fisherman|어부,soldier|군인,guard|경비원,king|왕,queen|여왕,prince|왕자,knight|기사(옛날),wizard|마법사,clown|광대,coach|코치,player|선수,judge|판사,vet|수의사,barber|이발사,tailor|재봉사,mechanic|정비사,architect|건축가,cashier|계산원,museum|박물관,cinema|영화관,theater|극장,bookstore|서점,supermarket|슈퍼마켓,mall|쇼핑몰,hotel|호텔,restaurant|식당,temple|절,palace|궁궐,church|교회,stadium|경기장,gym|체육관,factory|공장,office|사무실,balcony|발코니,hallway|복도,lobby|로비,apartment|아파트,village|마을,harbor|항구,crosswalk|횡단보도,sidewalk|인도,highway|고속도로,tunnel|터널,aquarium|수족관,space|우주,angry|화난,sad|슬픈,excited|신난,bored|지루한,scared|무서운,brave|용감한,shy|수줍은,proud|자랑스러운,sorry|미안한,glad|기쁜,worried|걱정되는,lonely|외로운,calm|차분한,surprised|놀란,curious|호기심 많은,kind|친절한,friendly|다정한,polite|예의 바른,honest|정직한,smart|똑똑한,funny|웃긴,quiet|조용한,noisy|시끄러운,busy|바쁜,patient|참을성 있는,careful|조심성 있는,cheerful|쾌활한,gentle|온화한,lovely|사랑스러운,relaxed|편안한,upset|속상한,baseball|야구,basketball|농구,volleyball|배구,tennis|테니스,badminton|배드민턴,swimming|수영,running|달리기,camping|캠핑,fishing|낚시,hiking|등산,skating|스케이트,skiing|스키,bowling|볼링,golf|골프,taekwondo|태권도,judo|유도,chess|체스,painting|그림 그리기,singing|노래 부르기,dancing|춤추기,cooking|요리,baking|베이킹,reading|독서,writing|글쓰기,gardening|정원 가꾸기,collecting|수집,magic|마술,puppet|인형극,picnic|소풍,yoga|요가,boxing|권투,hobby|취미,sport|운동,team|팀,match|경기,race|경주,medal|메달,trophy|트로피,helmet|헬멧,racket|라켓,net|그물,goal|골대,score|점수,rule|규칙,prize|상,train|기차,subway|지하철,boat|보트,taxi|택시,truck|트럭,van|밴,bike|자전거,motorcycle|오토바이,scooter|스쿠터,helicopter|헬리콥터,rocket|로켓,ticket|표,passport|여권,suitcase|여행 가방,trip|여행,tour|관광,travel|여행하다,arrive|도착하다,leave|떠나다,wheel|바퀴,engine|엔진,seat|좌석,traffic|교통,signal|신호,rainy|비 오는,snowy|눈 오는,windy|바람 부는,sunshine|햇살,snowman|눈사람,temperature|온도,forecast|예보,climate|기후,breeze|산들바람,typhoon|태풍,flood|홍수,earthquake|지진,sunrise|일출,sunset|일몰,melt|녹다,freeze|얼다,shine|빛나다,blow|불다,brush|솔질하다,wear|입다,hang|걸다,pick|줍다,clap|손뼉 치다,wave|손 흔들다,point|가리키다,blink|깜빡이다,yawn|하품하다,stretch|기지개 켜다,breathe|숨 쉬다,cheer|응원하다,share|나눠 주다,borrow|빌리다,lend|빌려주다,return|돌려주다,send|보내다,bring|가져오다,keep|간직하다,save|아끼다,spend|돈을 쓰다,choose|고르다,decide|정하다,plan|계획하다,prepare|준비하다,practice|연습하다,learn|배우다,teach|가르치다,study|공부하다,check|확인하다,promise|약속하다,invite|초대하다,introduce|소개하다,apologize|사과하다,thank|감사하다,greet|인사하다,welcome|환영하다,forgive|용서하다,believe|믿다,hope|바라다,wish|소원을 빌다,imagine|상상하다,wonder|궁금해하다,guess|짐작하다,agree|동의하다,refuse|거절하다,allow|허락하다,order|주문하다,repair|고치다,decorate|꾸미다,arrange|정리하다,tidy|깔끔히 하다,sweep|쓸다,wipe|닦다,boil|끓이다,fry|튀기다,serve|차려 주다,bite|물다,hurry|서두르다,rest|쉬다,nap|낮잠 자다,shout|소리치다,whisper|속삭이다,slide|미끄러지다,swing|그네 타다,bounce|통통 튀다,roll|구르다,float|둥둥 뜨다,purse|작은 지갑(핸드백),wallet|지갑,backpack|책가방,boots|장화,sneakers|운동화,raincoat|우비,swimsuit|수영복,uniform|교복,jeans|청바지,shorts|반바지,blouse|블라우스,sunglasses|선글라스,bracelet|팔찌,crown|왕관,zipper|지퍼,flashlight|손전등,battery|건전지,screen|화면,camera|카메라,television|텔레비전,speaker|스피커,microphone|마이크,headphones|헤드폰,tablet|태블릿,laptop|노트북,printer|프린터,keyboard|키보드,switch|스위치,newspaper|신문,magazine|잡지,album|앨범,vase|꽃병,pan|프라이팬,kettle|주전자,jar|단지,napkin|냅킨,tissue|휴지,trash|쓰레기,broom|빗자루,laundry|빨래,machine|기계,tool|도구,hammer|망치,nail|못,stamp|우표,envelope|봉투,flag|깃발,poster|포스터,rose|장미,tulip|튤립,daisy|데이지,lily|백합,sunflower|해바라기,sprout|새싹,stem|줄기,petal|꽃잎,pollen|꽃가루,vine|덩굴,bamboo|대나무,pine|소나무,maple|단풍나무,cactus|선인장,mushroom|버섯,coral|산호,shell|조개껍데기,insect|곤충,cricket|귀뚜라미,mosquito|모기,caterpillar|애벌레,pony|조랑말,flamingo|홍학,seagull|갈매기,crow|까마귀,salmon|연어,shrimp|새우,squid|오징어,jellyfish|해파리,starfish|불가사리,monster|괴물,fairy|요정,witch|마녀,pirate|해적,spaghetti|스파게티,pasta|파스타,curry|카레,sushi|초밥,dumpling|만두,omelet|오믈렛,yogurt|요거트,pudding|푸딩,jelly|젤리,waffle|와플,cream|크림,sauce|소스,ketchup|케첩,garlic|마늘,cabbage|양배추,lettuce|상추,spinach|시금치,broccoli|브로콜리,pumpkin|호박,cucumber|오이,eggplant|가지(채소),peanut|땅콩,almond|아몬드,walnut|호두,steak|스테이크,tasty|맛있는,sweet|달콤한,sour|신,bitter|쓴,spicy|매운,salty|짠,fresh|신선한,stale|상한,ripe|익은,raw|날것의,juicy|즙 많은,smooth|매끄러운,sharp|날카로운,fluffy|폭신한,shiny|반짝이는,colorful|알록달록한,crowded|붐비는,narrow|좁은,deep|깊은,flat|평평한,straight|곧은,modern|현대의,ancient|아주 오래된,famous|유명한,special|특별한,perfect|완벽한,useful|쓸모 있는,helpful|도움이 되는,dangerous|위험한,safe|안전한,lucky|운이 좋은,boring|따분한,amazing|놀라운,fantastic|환상적인,tiny|아주 작은,huge|거대한,enough|충분한,same|같은,different|다른,correct|맞는,wrong|틀린,direction|방향,north|북쪽,south|남쪽,east|동쪽,west|서쪽,left|왼쪽,right|오른쪽,up|위로,down|아래로,inside|안쪽,outside|바깥쪽,front|앞,between|사이에,near|가까이,far|멀리,above|위에,below|아래에,center|가운데,top|꼭대기,bottom|맨 아래,middle|중간,weekend|주말,vacation|방학,beginning|시작,end|끝,future|미래,later|나중에,often|자주,sometimes|가끔,usually|보통,idea|아이디어,problem|문제,reason|이유,result|결과,chance|기회,choice|선택,mistake|실수,secret|비밀,truth|진실,lie|거짓말,joke|농담,courage|용기,memory|기억,mind|마음,feeling|느낌,life|삶,language|언어,message|메시지,news|소식,information|정보,tale|옛날이야기,comic|만화,movie|영화,grade|성적,report|보고서,group|모둠,leader|반장,customer|손님,stranger|낯선 사람,enemy|적,partner|짝꿍,crowd|군중,public|대중,butterfly|나비,strawberry|딸기,chocolate|초콜릿,umbrella|우산,dinosaur|공룡,elephant|코끼리,kangaroo|캥거루,hospital|병원,library|도서관,airplane|비행기,computer|컴퓨터,birthday|생일,favorite|가장 좋아하는,delicious|맛있는,beautiful|아름다운,tomorrow|내일,remember|기억하다,together|함께,adventure|모험,treasure|보물,princess|공주,kingdom|왕국,rainbow|무지개,calendar|달력,vegetable|채소,breakfast|아침 식사,afternoon|오후,wonderful|멋진,important|중요한,surprise|놀람,mountain|산,penguin|펭귄,festival|축제,champion|챔피언,discover|발견하다,freedom|자유,justice|정의,peace|평화,honesty|정직,kindness|친절,friendship|우정,relationship|관계,responsibility|책임,respect|존경,trust|신뢰,patience|인내,confidence|자신감,experience|경험,wisdom|지혜,culture|문화,society|사회,community|공동체,government|정부,nation|국가,citizen|시민,law|법,duty|의무,vote|투표,election|선거,history|역사,challenge|도전,difficulty|어려움,opportunity|좋은 기회,method|방법,process|과정,purpose|목적,target|목표,effect|효과,cause|원인,meaning|의미,value|가치,quality|품질,price|가격,income|소득,economy|경제,industry|산업,business|사업,company|회사,research|연구,experiment|실험,theory|이론,evidence|증거,invention|발명,opinion|의견,discussion|토론,advantage|장점,disadvantage|단점,difference|차이,connection|연결,situation|상황,environment|환경,population|인구,tradition|전통,imagination|상상력,creativity|창의력,ability|능력,success|성공,failure|실패,progress|발전,victory|승리,safety|안전,health|건강,disease|질병,exercise|운동하기,habit|습관,attitude|태도,emotion|감정,fear|두려움,joy|기쁨,schedule|일정,decision|결정,conclusion|결론,summary|요약,pattern|무늬,distance|거리,technology|기술,energy|에너지,power|힘,familiar|익숙한,strange|이상한,simple|간단한,difficult|어려운,possible|가능한,impossible|불가능한,necessary|필요한,comfortable|편안한,uncomfortable|불편한,convenient|편리한,expensive|비싼,cheap|싼,valuable|소중한,rare|희귀한,common|흔한,unique|독특한,various|다양한,responsible|책임감 있는,reliable|믿을 만한,independent|독립적인,confident|자신 있는,creative|창의적인,logical|논리적인,scientific|과학적인,natural|자연스러운,positive|긍정적인,negative|부정적인,active|활동적인,official|공식적인,personal|개인적인,social|사회의,political|정치의,economic|경제의,cultural|문화의,historical|역사의,national|국가의,international|국제적인,global|세계적인,sudden|갑작스러운,final|마지막의,main|주요한,major|중대한,basic|기본적인,professional|전문적인,successful|성공한,peaceful|평화로운,powerful|강력한,grateful|감사하는,wise|현명한,foolish|어리석은,clever|영리한,brilliant|훌륭한,excellent|뛰어난,normal|정상적인,silent|침묵하는,embarrassed|창피한,disappointed|실망한,satisfied|만족한,optimistic|낙관적인,pessimistic|비관적인,sensitive|민감한,achieve|이루다,advise|충고하다,announce|발표하다,appear|나타나다,apply|신청하다,avoid|피하다,behave|행동하다,celebrate|축하하다,communicate|소통하다,compare|비교하다,complete|완성하다,connect|연결하다,consider|고려하다,contain|담고 있다,continue|계속하다,contribute|기여하다,control|조절하다,convince|납득시키다,create|창조하다,damage|손상시키다,defend|지키다,deliver|배달하다,depend|의존하다,describe|묘사하다,design|설계하다,destroy|파괴하다,develop|개발하다,discuss|토론하다,doubt|의심하다,earn|벌다,educate|교육하다,encourage|격려하다,escape|탈출하다,examine|조사하다,expect|기대하다,explain|설명하다,explore|탐험하다,express|표현하다,focus|집중하다,gather|모으다,ignore|무시하다,improve|향상시키다,include|포함하다,increase|증가하다,influence|영향을 미치다,inform|알리다,inspire|영감을 주다,install|설치하다,intend|의도하다,interpret|해석하다,invent|발명하다,involve|관련되다,justify|정당화하다,launch|출시하다,manage|관리하다,measure|측정하다,mention|언급하다,observe|관찰하다,obtain|획득하다,occur|일어나다,offer|제의하다,operate|작동하다,oppose|반대하다,organize|조직하다,overcome|극복하다,participate|참여하다,perform|공연하다,persuade|설득하다,predict|예측하다,prefer|선호하다,prevent|예방하다,produce|생산하다,protect|보호하다,prove|증명하다,provide|제공하다,publish|출판하다,punish|벌하다,pursue|추구하다,realize|깨닫다,recognize|알아보다,recommend|추천하다,reduce|줄이다,reflect|반영하다,regret|후회하다,reject|거부하다,relate|관련짓다,release|풀어 주다,rely|의지하다,remain|남아 있다,remind|생각나게 하다,remove|제거하다,repeat|반복하다,replace|교체하다,represent|대표하다,require|요구하다,rescue|구조하다,respond|응답하다,reveal|드러내다,review|검토하다,reward|보상하다,satisfy|만족시키다,select|선택하다,separate|분리하다,settle|해결하다,solve|풀다,spread|퍼뜨리다,struggle|애쓰다,succeed|성공하다,suffer|고통받다,suggest|제안하다,supply|공급하다,support|지지하다,suppose|가정하다,surround|둘러싸다,survive|살아남다,sustain|유지하다,transform|변화시키다,translate|번역하다,treat|대접하다,unite|하나로 모으다,urge|촉구하다,vary|달라지다,verify|검증하다,warn|경고하다,waste|낭비하다,witness|목격하다,gravity|중력,electricity|전기,atom|원자,molecule|분자,cell|세포,organ|기관(신체),muscle|근육,skeleton|골격,oxygen|산소,hydrogen|수소,carbon|탄소,gas|기체,liquid|액체,solid|고체,matter|물질,shadow|그림자,universe|우주,galaxy|은하,orbit|궤도,satellite|위성,comet|혜성,ecosystem|생태계,pollution|오염,recycle|재활용,resource|자원,fuel|연료,mineral|광물,metal|금속,crystal|수정,fossil|화석,extinct|멸종한,species|종(생물),habitat|서식지,glacier|빙하,eruption|분출,tide|조수,canyon|협곡,valley|계곡,plateau|고원,peninsula|반도,continent|대륙,ocean|대양,coast|해안,germ|세균,virus|바이러스,vaccine|백신,nerve|신경,lung|폐,stomach|위(장기),gene|유전자,jungle|정글,century|세기,empire|제국,emperor|황제,dynasty|왕조,revolution|혁명,independence|독립,democracy|민주주의,president|대통령,capital|수도,border|국경,colony|식민지,ancestor|조상,descendant|후손,heritage|유산,monument|기념비,statue|동상,ruin|폐허,artifact|유물,civilization|문명,agriculture|농업,commerce|상업,currency|화폐,tax|세금,treaty|조약,alliance|동맹,conflict|갈등,war|전쟁,battle|전투,weapon|무기,army|군대,navy|해군,strategy|전략,diplomacy|외교,geography|지리,equator|적도,latitude|위도,knowledge|지식,education|교육,subject|과목,semester|학기,assignment|과제,lecture|강의,textbook|교과서,dictionary|사전,encyclopedia|백과사전,chapter|장(책),paragraph|문단,sentence|문장,grammar|문법,vocabulary|어휘,pronunciation|발음,spelling|철자,essay|에세이,presentation|발표,diploma|졸업장,graduation|졸업,scholarship|장학금,campus|캠퍼스,professor|교수,principal|교장,attendance|출석,timetable|시간표,device|장치,digital|디지털의,internet|인터넷,website|웹사이트,network|네트워크,software|소프트웨어,hardware|하드웨어,program|프로그램,password|비밀번호,account|계정,email|이메일,file|파일,folder|폴더,document|문서,electric|전기의,electronic|전자의,automatic|자동의,manual|손으로 하는,finance|재정,loan|대출,interest|이자(관심),budget|예산,salary|월급,career|진로,interview|인터뷰,consumer|소비자,product|제품,service|서비스,delivery|배달,payment|결제,receipt|영수증,discount|할인,advertisement|광고,transport|운송,vehicle|탈것,route|경로,destination|목적지,passenger|승객,license|면허,however|그러나,therefore|따라서,moreover|게다가,although|비록 …일지라도,unless|…하지 않으면,whereas|반면에,besides|그 밖에,meanwhile|한편,otherwise|그렇지 않으면,instead|대신에,perhaps|아마도,probably|아마,certainly|확실히,definitely|분명히,especially|특히,exactly|정확히,actually|사실은,recently|최근에,eventually|결국,finally|마침내,immediately|즉시,suddenly|갑자기,carefully|조심스럽게,quietly|조용히,loudly|크게,politely|공손하게,bravely|용감하게,honestly|솔직히,basically|기본적으로,generally|일반적으로,apparently|보아하니,fortunately|다행히,unfortunately|불행히도,completely|완전히,partly|부분적으로,mostly|대부분,nearly|거의,hardly|거의 …않다,merely|단지,simply|단순히,truly|진정으로,slightly|약간,extremely|극도로,ruler|자,schoolbag|책가방,glue|풀,tape|테이프,color|색깔,colour|색깔,nice|좋은,much|많은,some|약간의,every|모든,astronaut|우주비행사,telescope|망원경,xylophone|실로폰,cafeteria|구내식당,marker|마커펜,stapler|스테이플러,whiteboard|화이트보드,sharpener|깎이,palette|팔레트,skateboard|스케이트보드,sleeping|자고 있는,puddle|웅덩이,yesterday|어제,holiday|휴일,little|작은,low|낮은,quick|빠른,weak|약한,hate|미워하다,hear|듣다,feel|느끼다,put|놓다,say|말하다,tell|말하다,ask|묻다,work|일하다,visit|방문하다,meet|만나다,call|부르다,hold|잡다,carry|나르다,kick|차다,fall|떨어지다,break|깨다,spell|철자를 쓰다,begin|시작하다,hide|숨기다,move|움직이다,stay|머무르다,happen|일어나다,become|~이 되다,seem|~처럼 보이다,sound|소리,animal|동물,unit|단원';
+var EN_DICT = (function(){
+  var d = {};
+  if(!EN_KO_RAW) return d;
+  EN_KO_RAW.split(',').forEach(function(t){
+    var i = t.indexOf('|');
+    if(i <= 0) return;
+    var k = t.slice(0, i).trim().toLowerCase();
+    var v = t.slice(i+1).trim();
+    if(k && v && !Object.prototype.hasOwnProperty.call(d, k)) d[k] = v;
+  });
+  return d;
+})();
+
+function dictExact(w){
+  return Object.prototype.hasOwnProperty.call(EN_DICT, w) ? EN_DICT[w] : '';
+}
+
+/* 기본형·복수·과거·진행형 등 간단한 굴절을 되돌려 사전에서 찾는다 (예: apples→apple, sleeping→sleep) */
+function lookupWordKo(raw){
+  var w = String(raw||'').toLowerCase().replace(/[^a-z]/g, '');
+  if(!w) return null;
+  var hit = dictExact(w);
+  if(hit) return { ko:hit, base:w };
+  var c = [];
+  if(/ies$/.test(w) && w.length > 4) c.push(w.slice(0, -3) + 'y');
+  if(/es$/.test(w) && w.length > 3) c.push(w.slice(0, -2));
+  if(/s$/.test(w) && w.length > 3 && !/ss$/.test(w)) c.push(w.slice(0, -1));
+  if(/ied$/.test(w) && w.length > 4) c.push(w.slice(0, -3) + 'y');
+  if(/ed$/.test(w) && w.length > 3){
+    c.push(w.slice(0, -2));
+    c.push(w.slice(0, -1));
+    if(/([b-df-hj-np-tv-z])\1ed$/.test(w)) c.push(w.slice(0, -3));
   }
-];
+  if(/ing$/.test(w) && w.length > 4){
+    c.push(w.slice(0, -3));
+    c.push(w.slice(0, -3) + 'e');
+    if(/([b-df-hj-np-tv-z])\1ing$/.test(w)) c.push(w.slice(0, -4));
+  }
+  if(/er$/.test(w) && w.length > 4){
+    c.push(w.slice(0, -2));
+    c.push(w.slice(0, -1));
+    if(/([b-df-hj-np-tv-z])\1er$/.test(w)) c.push(w.slice(0, -3));
+  }
+  if(/est$/.test(w) && w.length > 5){
+    c.push(w.slice(0, -3));
+    c.push(w.slice(0, -2));
+    if(/([b-df-hj-np-tv-z])\1est$/.test(w)) c.push(w.slice(0, -4));
+  }
+  for(var i=0;i<c.length;i++){
+    var h = dictExact(c[i]);
+    if(h) return { ko:h, base:c[i], inflected:true };
+  }
+  return null;
+}
+
+function guessPos(ko, en){
+  var k = String(ko||'').trim();
+  if(/(하다|다)$/.test(k)) return 'V';
+  if(/(한|운|은|는|있는|없는|든|던)$/.test(k)) return 'A';
+  if(/(히|게)$/.test(k)) return 'M';
+  return 'N';
+}
+
+/* 단어 단독 목록에서 정리할 기능어(불용어) */
+var OCR_STOP = (function(){
+  var s = 'a an the and or but nor so yet for of in on at to from by with as into onto over under about after before between through during without within upon across along around against among behind below beneath beside besides beyond near off out up down again further then once here there when where why how all any both each few more most other some such no not only own same than too very can will just should now i me my mine myself we us our ours ourselves you your yours yourself yourselves he him his himself she her hers herself it its itself they them their theirs themselves this that these those what which who whom whose am is are was were be been being have has had having do does did doing would could ought must shall may might';
+  var o = {};
+  s.split(' ').forEach(function(w){ if(w) o[w] = 1; });
+  return o;
+})();
+
+/* ================= R1.3 : OCR 텍스트 파서 ================= */
+function ocrCleanLine(s){
+  return String(s||'')
+    .replace(/\r/g, '')
+    .replace(/[\u2018\u2019`]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/(^|\s)\|(?=\s|$)/g, '$1I')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s\-–—•·*~>»]+/, '')
+    .trim();
+}
+function ocrHasHangul(s){ return /[\uAC00-\uD7A3\u3130-\u318F]/.test(s); }
+function ocrLooksLikeWordRow(line){
+  var toks = String(line||'').replace(/[^A-Za-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  if(toks.length < 2) return false;
+  var hasFunc = toks.some(function(t){ var lw = t.toLowerCase(); return lw.length > 1 && OCR_STOP[lw] === 1; });
+  if(hasFunc) return false;
+  return toks.every(function(t){ return /^[A-Za-z][A-Za-z'-]*$/.test(t); });
+}
+function ocrSplitSentParts(s){
+  var parts = [], cur = '';
+  for(var i=0;i<s.length;i++){
+    var ch = s.charAt(i);
+    cur += ch;
+    if(ch === '.' || ch === '!' || ch === '?'){
+      var nxt = s.charAt(i+1);
+      var prv = s.charAt(i-1);
+      if(nxt === '' || /\s/.test(nxt) || /["')\]]/.test(nxt)){
+        if(ch === '.' && /\d/.test(prv) && /\d/.test(nxt)) continue;
+        if(ch === '.' && /^\s*(?:[Qq]\s*(?:\d+|[lL1I])|\d+|[IVX]+)\.\s*$/.test(cur)) continue;
+        parts.push(cur); cur = '';
+      }
+    }
+  }
+  if(cur.trim()) parts.push(cur);
+  return parts;
+}
+
+/* 실제 OCR 원문 → { words, sentences, stats } */
+function parseOcrText(rawText, confMap){
+  rawText = String(rawText || '');
+  confMap = confMap || {};
+  var words = [], sentences = [];
+  var stats = { rawTokens:0, noise:0, stop:0, excludedSentences:0, excludedSentenceTexts:[] };
+  var seenWord = {}, seenSent = {};
+
+  /* ---------- 1) 단어 (3~20자 영문 · 중복 제거 · 불용어 제외 · 자동 한글 뜻) ---------- */
+  var tokenRe = /[A-Za-z]+(?:'[A-Za-z]+)?/g;
+  var m;
+  while((m = tokenRe.exec(rawText)) !== null){
+    var tok = m[0];
+    var low = tok.toLowerCase();
+    if(/'s$/.test(low)) low = low.slice(0, -2);
+    stats.rawTokens++;
+    if(low.length < 3 || low.length > 20){ stats.noise++; continue; }
+    if(OCR_STOP[low]){ stats.stop++; continue; }
+    if(seenWord[low]) continue;
+    seenWord[low] = 1;
+    var hit = lookupWordKo(low);
+    var conf = (confMap[low] != null) ? confMap[low] : 0.88;
+    conf = Math.max(0, Math.min(1, conf));
+    var ko = hit ? hit.ko : '';
+    var needsKo = !ko;
+    var isLow = needsKo || conf < 0.8;
+    words.push({
+      en: low, pos: guessPos(ko, low), ko: ko, ex: '',
+      conf: Math.round(conf * 100) / 100,
+      matched: !!hit, base: hit ? hit.base : low, needsKo: needsKo, low: isLow
+    });
+  }
+
+  /* ---------- 2) 핵심 문장 (4~12단어 완전한 문장 · 긴 지문/문제 자동 제외 · 중복 제거) ---------- */
+  function evalSentence(cand){
+    var s = String(cand || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^[\s"'“”‘’\-–—•·]+/, '').replace(/[\s"'“”‘’]+$/, '').trim();
+    s = s.replace(/(^|\s)[|l](?=\s+[a-z])/g, '$1I');
+    if(!s || !/[A-Za-z]/.test(s)) return;
+    if(ocrHasHangul(s)) return;
+    if(!/[.!?]["')\]]?$/.test(s)) return;
+    var wc = wordCountOf(s);
+    if(wc < 4) return;
+    var rej = sentenceRejectReason(s);
+    if(rej){
+      stats.excludedSentences++;
+      if(stats.excludedSentenceTexts.length < 6) stats.excludedSentenceTexts.push(s);
+      return;
+    }
+    var compact = s.replace(/\s+/g, '');
+    var letters = (s.match(/[A-Za-z]/g) || []).length;
+    if(compact.length && (letters / compact.length) < 0.62){
+      stats.excludedSentences++;
+      if(stats.excludedSentenceTexts.length < 6) stats.excludedSentenceTexts.push(s);
+      return;
+    }
+    var toks = s.replace(/[^A-Za-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
+    if(toks.length < 4) return;
+    var hasFunc = toks.some(function(t){ return OCR_STOP[t.toLowerCase()] === 1; });
+    if(!hasFunc){
+      stats.excludedSentences++;
+      if(stats.excludedSentenceTexts.length < 6) stats.excludedSentenceTexts.push(s);
+      return;
+    }
+    var key = normSpeech(s);
+    if(!key || seenSent[key]) return;
+    seenSent[key] = 1;
+    var en = s.replace(/\bi\b/g, 'I');
+    en = en.charAt(0).toUpperCase() + en.slice(1);
+    sentences.push({ en: en, ko: '' });
+  }
+
+  var lines = rawText.replace(/\r/g, '').split(/\n/).map(ocrCleanLine).filter(function(x){ return !!x; });
+  var pending = '';
+  lines.forEach(function(line){
+    if(ocrHasHangul(line) && !/[A-Za-z]{4,}/.test(line)){ pending = ''; return; }
+    var hasPunct = /[.!?]/.test(line);
+    if(!hasPunct && ocrLooksLikeWordRow(line)){
+      pending = '';
+      return;
+    }
+    var isListRow = /^\s*(?:\d+|[IVX]+)[.)]\s+/.test(line) || /^[(\[]\d+[)\]]/.test(line);
+    var cur = line;
+    if(pending){
+      var lastTok = pending.split(/\s+/).pop().toLowerCase().replace(/[^a-z]/g, '');
+      var joinOk = !( /^[A-Z"]/.test(line) && wordCountOf(pending) >= 4 &&
+        ['and','or','but','with','to','in','on','at','for','of','the','a','an','my','his','her','their','its','our','is','are','was','were','can','will','not','very','so','because','that'].indexOf(lastTok) < 0 );
+      cur = joinOk ? (pending + ' ' + line) : line;
+    }
+    pending = '';
+    if(hasPunct){
+      var parts = ocrSplitSentParts(cur);
+      for(var i=0;i<parts.length;i++){
+        var p = parts[i];
+        if(i === parts.length - 1 && !/[.!?]["')\]]?\s*$/.test(p)){
+          if(!isListRow && /[A-Za-z]{2,}/.test(p) && !ocrHasHangul(p) && p.length <= 120) pending = p.trim();
+        } else {
+          evalSentence(p);
+        }
+      }
+    } else {
+      if(!isListRow && !ocrHasHangul(line) && line.length <= 100 && /\s/.test(line)){
+        var tk = line.replace(/[^A-Za-z' ]+/g, ' ').split(/\s+/).filter(Boolean);
+        var hasFunc = tk.some(function(t){ return OCR_STOP[t.toLowerCase()] === 1; });
+        if(hasFunc && tk.length <= 12) pending = line;
+      }
+    }
+  });
+
+  return { words: words, sentences: sentences, stats: stats };
+}
+
+/* ================= R1.3 : 브라우저 기기 안 OCR (Tesseract.js v5 · 외부 서버 전송 0) ================= */
+var OCR = { worker: null, hook: null };
+
+function ocrSetProgress(sub, pct, title){
+  if(title != null) $('procTitle').textContent = title;
+  var ps = $('procSub');
+  if(sub != null){ ps.textContent = sub; ps.hidden = !sub; }
+  if(pct != null){
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
+    $('procBarFill').style.width = pct + '%';
+  }
+}
+function ocrStepTo(idx){
+  var lis = Array.prototype.slice.call($('procSteps').children);
+  for(var i=0;i<lis.length;i++){
+    if(i < idx) lis[i].className = 'ok';
+    else if(i === idx) lis[i].className = 'on';
+    else lis[i].className = '';
+  }
+}
+function ocrStepAllDone(){
+  var lis = Array.prototype.slice.call($('procSteps').children);
+  for(var i=0;i<lis.length;i++) lis[i].className = 'ok';
+}
+
+var OCR_SCRIPT_FAILED = false;
+(function(){
+  try{
+    var scEl = document.querySelector('script[src*="tesseract.min.js"]');
+    if(scEl) scEl.addEventListener('error', function(){ OCR_SCRIPT_FAILED = true; });
+  }catch(e){}
+})();
+
+function waitForTesseract(){
+  return new Promise(function(resolve, reject){
+    if(window.Tesseract && typeof window.Tesseract.createWorker === 'function'){ resolve(window.Tesseract); return; }
+    if(OCR_SCRIPT_FAILED){ reject(new Error('tesseract_load_failed')); return; }
+    var n = 0;
+    var t = setInterval(function(){
+      n++;
+      if(window.Tesseract && typeof window.Tesseract.createWorker === 'function'){
+        clearInterval(t); resolve(window.Tesseract);
+      } else if(OCR_SCRIPT_FAILED || n >= 60){
+        clearInterval(t); reject(new Error('tesseract_load_failed'));
+      }
+    }, 200);
+  });
+}
+
+async function ensureOcrWorker(){
+  if(OCR.worker) return OCR.worker;
+  ocrStepTo(1);
+  ocrSetProgress('글자 인식 모델 준비 중…', 5);
+  var T = await waitForTesseract();
+  var worker = await T.createWorker('eng', 1, {
+    logger: function(m){ if(OCR.hook) OCR.hook(m); },
+    errorHandler: function(e){ try{ console.warn('OCR worker:', e); }catch(_){} }
+  });
+  OCR.worker = worker;
+  return worker;
+}
+
+function makeOcrLogger(photoIdx, total){
+  return function(m){
+    if(!m) return;
+    var st = String(m.status || '');
+    var pr = (typeof m.progress === 'number') ? m.progress : 0;
+    if(pr < 0) pr = 0; if(pr > 1) pr = 1;
+    if(st === 'recognizing text'){
+      ocrStepTo(2);
+      ocrSetProgress('사진 ' + (photoIdx+1) + '/' + total + '장 읽는 중… ' + Math.round(pr * 100) + '%',
+        12 + ((photoIdx + pr) / total) * 78);
+    } else if(/loading|initializ/i.test(st)){
+      ocrStepTo(1);
+      ocrSetProgress('글자 인식 모델 준비 중…' + (pr > 0 ? ' ' + Math.round(pr * 100) + '%' : ''), 4 + pr * 8);
+    }
+  };
+}
+
+function loadPhotoImage(p){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ reject(new Error('image_load_failed')); };
+    img.src = p.url;
+  });
+}
+
+/* 최대 폭 1600px 리사이즈 → 90° 회전 반영 → 그레이스케일 → 대비 강조 */
+function preprocessPhotoCanvas(img, rotation){
+  var rot = ((Number(rotation)||0) % 360 + 360) % 360;
+  var sw = img.naturalWidth || img.width || 1;
+  var sh = img.naturalHeight || img.height || 1;
+  var swap = (rot === 90 || rot === 270);
+  var ow = swap ? sh : sw;
+  var oh = swap ? sw : sh;
+  var scale = Math.min(1, 1600 / ow);
+  var tw = Math.max(1, Math.round(ow * scale));
+  var th = Math.max(1, Math.round(oh * scale));
+  var canvas = document.createElement('canvas');
+  canvas.width = tw; canvas.height = th;
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, tw, th);
+  ctx.save();
+  ctx.translate(tw / 2, th / 2);
+  if(rot) ctx.rotate(rot * Math.PI / 180);
+  var dw = sw * scale, dh = sh * scale;
+  ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+
+  var id = ctx.getImageData(0, 0, tw, th);
+  var d = id.data;
+  var n = tw * th;
+  var gray = new Uint8ClampedArray(n);
+  var hist = new Uint32Array(256);
+  for(var i=0, j=0; i<d.length; i+=4, j++){
+    var g = (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) | 0;
+    gray[j] = g;
+    hist[g]++;
+  }
+  var loCut = Math.floor(n * 0.02), hiCut = Math.floor(n * 0.02);
+  var lo = 0, hi = 255, acc = 0;
+  for(var a=0; a<256; a++){ acc += hist[a]; if(acc > loCut){ lo = a; break; } }
+  acc = 0;
+  for(var b=255; b>=0; b--){ acc += hist[b]; if(acc > hiCut){ hi = b; break; } }
+  var hasRange = (hi - lo) >= 12;
+  var range = Math.max(1, hi - lo);
+  for(var k=0, p=0; k<d.length; k+=4, p++){
+    var v = hasRange ? ((gray[p] - lo) * 255 / range) : gray[p];
+    if(hasRange) v = (v - 128) * 1.28 + 132;
+    if(v < 0) v = 0; else if(v > 255) v = 255;
+    d[k] = d[k+1] = d[k+2] = v;
+    d[k+3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+  return canvas;
+}
+
+function flattenOcrWords(data){
+  var map = {};
+  function visit(list){
+    if(!Array.isArray(list)) return;
+    list.forEach(function(w){
+      var t = String(w.text || '').toLowerCase().replace(/[^a-z']/g, '');
+      if(!t) return;
+      var c = (typeof w.confidence === 'number' && w.confidence >= 0) ? w.confidence / 100 : 0;
+      if(map[t] == null || c > map[t]) map[t] = c;
+    });
+  }
+  if(data && Array.isArray(data.blocks)){
+    data.blocks.forEach(function(bl){
+      (bl.paragraphs || []).forEach(function(pa){
+        (pa.lines || []).forEach(function(ln){ visit(ln.words); });
+      });
+    });
+  }
+  return map;
+}
+
+async function runOcrScan(){
+  var t0 = performance.now();
+  var total = photos.length;
+  ocrStepTo(0);
+  ocrSetProgress('사진 준비 중…', 2, '사진 ' + total + '장에서 단어장 만드는 중…');
+
+  var worker;
+  try{
+    worker = await ensureOcrWorker();
+  }catch(e){
+    throw new Error('model_load_failed');
+  }
+
+  var allText = '';
+  var confMap = {};
+  var perPhoto = [];
+  for(var i=0;i<total;i++){
+    OCR.hook = makeOcrLogger(i, total);
+    ocrStepTo(2);
+    ocrSetProgress('사진 ' + (i+1) + '/' + total + '장 읽는 중… 0%', 12 + (i / total) * 78);
+    var img = await loadPhotoImage(photos[i]);
+    var canvas = preprocessPhotoCanvas(img, photos[i].rotation || 0);
+    var res = await worker.recognize(canvas, {}, { text: true, blocks: true, hocr: false, tsv: false });
+    var data = (res && res.data) || {};
+    var txt = String(data.text || '');
+    allText += (allText ? '\n' : '') + txt;
+    perPhoto.push({ text: txt, confidence: data.confidence || 0, rotation: photos[i].rotation || 0 });
+    var cm = flattenOcrWords(data);
+    Object.keys(cm).forEach(function(kk){ if(confMap[kk] == null || cm[kk] > confMap[kk]) confMap[kk] = cm[kk]; });
+    OCR.hook = null;
+    try{ canvas.width = 1; canvas.height = 1; }catch(e){}
+  }
+  OCR.hook = null;
+
+  ocrStepTo(3);
+  ocrSetProgress('영어 단어·문장을 추려내는 중…', 92);
+  var parsed = parseOcrText(allText, confMap);
+
+  ocrStepTo(4);
+  ocrSetProgress('한글 뜻을 매칭하는 중…', 97);
+  var ms = Math.max(1, Math.round(performance.now() - t0));
+  return { parsed: parsed, ms: ms, perPhoto: perPhoto, rawText: allText };
+}
+
+function finishOcrScan(out){
+  clearDeckStorage();
+  S.words = []; S.sentences = [];
+  S.sampleId = null; lsDel('sampleId');
+  var parsed = out.parsed;
+  var lowN = 0;
+  parsed.words.forEach(function(w, idx){
+    var word = {
+      id: 'w_ocr_' + (idx+1), ord: (idx+1)*10,
+      en: w.en, pos: w.pos, ko: w.ko, ex: '', conf: w.conf,
+      status: w.low ? 'low' : 'active',
+      origin: 'ocr', edited: false, confirmed: false,
+      needsKo: !!w.needsKo, matched: !!w.matched, base: w.base || w.en
+    };
+    if(w.low) lowN++;
+    S.words.push(word);
+    saveWord(word);
+  });
+  parsed.sentences.forEach(function(sn, idx){
+    var sent = {
+      id: 'st_ocr_' + (idx+1), ord: (idx+1)*10,
+      en: sn.en, ko: sn.ko || '', edited: false, origin: 'ocr', needsKo: !sn.ko
+    };
+    S.sentences.push(sent);
+    saveSent(sent);
+  });
+  var missingKo = parsed.words.filter(function(w){ return w.needsKo; }).length;
+  S.scan = {
+    engine: 'tesseract', engineLabel: 'Tesseract.js · 로컬 OCR',
+    sampleId: null, sampleIds: [], sampleTitle: '교재 사진',
+    ms: out.ms, extracted: S.words.length, rawExtracted: parsed.stats.rawTokens,
+    merged: 0, mergedWords: [],
+    sentences: S.sentences.length, sentMerged: 0, sentMergedTexts: [],
+    sentExcluded: parsed.stats.excludedSentences,
+    sentExcludedText: (parsed.stats.excludedSentenceTexts || []).join(' / '),
+    photoCount: photos.length,
+    low: lowN,
+    excluded: parsed.stats.noise,
+    excludedText: '',
+    stopWords: parsed.stats.stop,
+    missingKo: missingKo,
+    rotations: out.perPhoto.map(function(p){ return p.rotation; }),
+    scenarioNote: '',
+    at: new Date().toISOString()
+  };
+  lsSet('scan', JSON.stringify(S.scan));
+  S.qc = { missing:0, wrongAdd:0, meaningErr:0 };
+  saveQc();
+  S.reports = []; saveReports();
+  S.stats = blankStats(); saveStats();
+  S.report = null; lsDel('report');
+  S.quiz = null; ssDel('quiz');
+  S.wbId = null; lsDel('wbId');
+  S.wbNameDraft = null; lsDel('wbNameDraft');
+  S.wbDirty = false;
+  S.tab2 = 'words';
+  var inp = $('wbNameInput'); if(inp) inp.value = '';
+  wbConfirmId = null;
+  editingId = null; editingSid = null;
+}
 
 /* ================= state ================= */
 function blankStats(){ return { edited:0, confirmed:0, deleted:0, reported:0, added:0 }; }
-var S = { screen:'home', sampleId:null, selectedIds:[], scan:null, words:[], sentences:[], qc:{missing:0,wrongAdd:0,meaningErr:0}, reports:[], stats:blankStats(), report:null, quiz:null, wbId:null, wbNameDraft:null, wbDirty:false, tab2:'words' };
+var S = { screen:'home', sampleId:null, scan:null, words:[], sentences:[], qc:{missing:0,wrongAdd:0,meaningErr:0}, reports:[], stats:blankStats(), report:null, quiz:null, wbId:null, wbNameDraft:null, wbDirty:false, tab2:'words' };
 var editingId = null;
 var editingSid = null;
 var scanning = false;
 var photos = [];
 var wbConfirmId = null;
 var MAX_PHOTOS = 5;
-var MAX_SAMPLES = 3;
 var SPEECH_OK = (typeof window!=='undefined') && ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance!=='undefined');
 var speak = null;
 /* R1.2.2 : 음성인식 세션 정리 · Android Chrome 안정화 */
@@ -944,13 +1344,9 @@ function saveStats(){ lsSet('stats', JSON.stringify(S.stats)); }
 function saveReports(){ lsSet('reports', JSON.stringify(S.reports)); }
 function saveQuiz(){ if(S.quiz) ssSet('quiz', JSON.stringify(S.quiz)); }
 function readQuiz(){ return jparse(ssGet('quiz'), null); }
-function saveSelectedIds(){ lsSet('selectedIds', JSON.stringify(S.selectedIds)); }
 
 function loadState(){
   S.sampleId = lsGet('sampleId') || null;
-  var selIds = jparse(lsGet('selectedIds'), null);
-  if(!Array.isArray(selIds)){ var legacySel = lsGet('selected'); selIds = legacySel ? [legacySel] : []; }
-  S.selectedIds = selIds.filter(function(id, idx){ return idx < MAX_SAMPLES && SAMPLES.some(function(s){ return s.id===id; }); });
   S.wbId = lsGet('wbId') || null;
   if(S.wbId && !wbById(S.wbId)) S.wbId = null;
   S.wbNameDraft = lsGet('wbNameDraft');
@@ -1045,86 +1441,8 @@ function renderStudy(){
 }
 
 /* ================= STEP 1 : 촬영 ================= */
-function combineSamples(ids){
-  var picked = [];
-  SAMPLES.forEach(function(s){ if(ids.indexOf(s.id) >= 0) picked.push(s); });
-  var map = {}, order = [], merged = 0, mergedWords = [];
-  var smap = {}, sorder = [], smerged = 0, smergedTexts = [], sexcluded = [];
-  picked.forEach(function(s){
-    s.words.forEach(function(w, i){
-      var k = norm(w.en);
-      var src = { w: w, sampleId: s.id, idx: i };
-      if(map[k]){
-        merged++;
-        if(mergedWords.indexOf(map[k].w.en) < 0) mergedWords.push(map[k].w.en);
-        if((w.conf||0) > (map[k].w.conf||0)) map[k] = src;
-        return;
-      }
-      map[k] = src;
-      order.push(k);
-    });
-    (s.sentences||[]).forEach(function(sn, i){
-      var rej = sentenceRejectReason(sn.en);
-      if(rej){ sexcluded.push({ text: sn.en, reason: rej }); return; }
-      var k = norm(normSpeech(sn.en));
-      if(smap[k]){
-        smerged++;
-        if(smergedTexts.indexOf(smap[k].sn.en) < 0) smergedTexts.push(smap[k].sn.en);
-        return;
-      }
-      smap[k] = { sn: sn, sampleId: s.id, idx: i };
-      sorder.push(k);
-    });
-    (s.excludedSentences||[]).forEach(function(t){ sexcluded.push({ text: t, reason: sentenceRejectReason(t) || 'passage' }); });
-  });
-  return {
-    picked: picked, keys: order, map: map,
-    list: order.map(function(k){ return map[k]; }),
-    merged: merged, mergedWords: mergedWords,
-    slist: sorder.map(function(k){ return smap[k]; }),
-    smerged: smerged, smergedTexts: smergedTexts, sexcluded: sexcluded
-  };
-}
-
 function renderStep1(){
   renderPhotos();
-  var list = $('sampleList');
-  list.innerHTML = '';
-  SAMPLES.forEach(function(s){
-    var pos = S.selectedIds.indexOf(s.id);
-    var on = pos >= 0;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'sample-chip' + (on ? ' on' : '');
-    b.setAttribute('data-testid', 'sample-' + s.id);
-    b.setAttribute('data-sample', s.id);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.innerHTML = '<span class="sc-num">' + (on ? (pos+1) : s.num) + '</span><span class="sc-txt">' + esc(s.short) + '</span>';
-    b.addEventListener('click', function(){
-      var idx = S.selectedIds.indexOf(s.id);
-      if(idx >= 0){ S.selectedIds.splice(idx, 1); }
-      else {
-        if(S.selectedIds.length >= MAX_SAMPLES){ toast('샘플은 최대 ' + MAX_SAMPLES + '개까지'); return; }
-        S.selectedIds.push(s.id);
-      }
-      saveSelectedIds();
-      renderStep1();
-    });
-    list.appendChild(b);
-  });
-  var hint = $('comboHint');
-  if(S.selectedIds.length >= 2){
-    var combo = combineSamples(S.selectedIds);
-    hint.hidden = false;
-    var parts = ['단어 ' + combo.list.length, '문장 ' + combo.slist.length];
-    var mAll = combo.merged + combo.smerged;
-    if(mAll > 0) parts.push('중복 ' + mAll + ' 자동 합침');
-    hint.textContent = parts.join(' · ');
-  } else {
-    hint.hidden = true;
-    hint.textContent = '';
-  }
-  $('sampleSelNote').textContent = S.selectedIds.length ? ('· ' + S.selectedIds.length + '개 선택') : '';
   $('wbCount').textContent = String(listWordbooks().length);
 }
 
@@ -1138,12 +1456,15 @@ function renderPhotos(){
   grid.innerHTML = '';
   if(n > 0){
     photos.forEach(function(p, i){
+      var rot = (((p.rotation || 0) % 360) + 360) % 360;
       var d = document.createElement('div');
       d.className = 'thumb';
       d.setAttribute('data-testid', 'thumb-' + i);
       d.innerHTML =
-        '<img src="' + esc(p.url) + '" alt="학습 자료 사진 ' + (i+1) + '">' +
+        '<img src="' + esc(p.url) + '" alt="학습 자료 사진 ' + (i+1) + '"' + (rot ? ' style="transform:rotate(' + rot + 'deg)"' : '') + '>' +
         '<span class="thumb-n" aria-hidden="true">' + (i+1) + '</span>' +
+        (rot ? '<span class="thumb-rotdeg" data-testid="thumb-rotdeg-' + i + '" aria-hidden="true">' + rot + '°</span>' : '') +
+        '<button type="button" class="thumb-rot" data-thumb-rot="' + i + '" data-testid="thumb-rot-' + i + '" aria-label="' + (i+1) + '번 사진 90도 회전"><span aria-hidden="true">↻</span></button>' +
         '<button type="button" class="thumb-x" data-thumb-del="' + i + '" data-testid="thumb-del-' + i + '" aria-label="' + (i+1) + '번 사진 삭제"><span aria-hidden="true">✕</span></button>';
       grid.appendChild(d);
     });
@@ -1151,7 +1472,16 @@ function renderPhotos(){
   grid.hidden = n === 0;
 }
 
+function rotatePhoto(i){
+  if(scanning) return;
+  if(i < 0 || i >= photos.length) return;
+  photos[i].rotation = (((photos[i].rotation || 0) + 90) % 360 + 360) % 360;
+  renderPhotos();
+  toast('사진을 90° 돌렸어요' + (photos.length > 1 ? ' · ' + (i+1) + '번 사진' : '') + ' · ' + photos[i].rotation + '°');
+}
+
 function removePhoto(i){
+  if(scanning) return;
   if(i < 0 || i >= photos.length) return;
   var p = photos[i];
   photos.splice(i, 1);
@@ -1168,6 +1498,7 @@ function clearPhotos(silent){
 }
 
 function handleFiles(fileList){
+  if(scanning) return;
   var fl = Array.prototype.slice.call(fileList || []);
   if(!fl.length) return;
   var imgs = fl.filter(function(f){ return /^image\//.test(f.type || ''); });
@@ -1178,7 +1509,7 @@ function handleFiles(fileList){
   var cut = imgs.length > room;
   if(cut) imgs = imgs.slice(0, room);
   imgs.forEach(function(f){
-    photos.push({ url: URL.createObjectURL(f), name: f.name || ('사진 ' + (photos.length+1)), size: f.size || 0 });
+    photos.push({ url: URL.createObjectURL(f), file: f, name: f.name || ('사진 ' + (photos.length+1)), size: f.size || 0, rotation: 0 });
   });
   renderPhotos();
   if(cut) toast('사진은 최대 ' + MAX_PHOTOS + '장까지 · ' + imgs.length + '장만 추가했어요');
@@ -1186,115 +1517,43 @@ function handleFiles(fileList){
   else toast('사진 ' + imgs.length + '장 추가');
 }
 
-function startScan(){
+async function startScan(){
   if(scanning) return;
-  if(!S.selectedIds.length){
-    $('samplesFold').open = true;
-    toast('샘플을 골라 주세요');
-    try{ $('samplesFold').scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
+  if(!photos.length){
+    toast('사진을 먼저 올려 주세요');
+    try{ $('uploadBox').scrollIntoView({ behavior:'smooth', block:'center' }); }catch(e){}
     return;
   }
-  var combo = combineSamples(S.selectedIds);
-  if(!combo.picked.length){ toast('샘플을 먼저 골라 주세요'); return; }
   scanning = true;
   var ov = $('processing');
   ov.hidden = false;
-  var pc = photos.length;
-  $('procTitle').textContent = pc > 0 ? ('사진 ' + pc + '장에서 단어장 만드는 중…') : '단어장 만드는 중…';
-  var subParts = [];
-  if(combo.picked.length > 1) subParts.push('샘플 ' + combo.picked.length + '개 조합');
-  if(combo.merged + combo.smerged > 0) subParts.push('중복 ' + (combo.merged + combo.smerged) + ' 자동 합침');
-  if(pc > 0) subParts.push('사진 ' + pc + '장');
-  $('procSub').textContent = subParts.join(' · ');
-  $('procSub').hidden = subParts.length === 0;
   var lis = Array.prototype.slice.call($('procSteps').children);
   lis.forEach(function(li){ li.className = ''; });
-  var t0 = performance.now();
-  var i = 0;
-  var STEP_MS = 110;
-  var timer = setInterval(function(){
-    if(i>0 && lis[i-1]) lis[i-1].className = 'ok';
-    if(i<lis.length){ lis[i].className = 'on'; i++; }
-  }, STEP_MS);
-  setTimeout(function(){
-    clearInterval(timer);
-    lis.forEach(function(li){ li.className = 'ok'; });
-    var ms = Math.max(1, Math.round(performance.now() - t0));
-    finishScan(combo, pc, ms);
-    setTimeout(function(){
-      ov.hidden = true;
-      scanning = false;
-      go(2);
-    }, 150);
-  }, STEP_MS * lis.length);
-}
-
-function finishScan(combo, photoCount, ms){
-  clearDeckStorage();
-  S.words = []; S.sentences = [];
-  var picked = combo.picked;
-  var primary = picked[0];
-  S.sampleId = primary.id; lsSet('sampleId', primary.id);
-  var rawTotal = 0;
-  picked.forEach(function(s){ rawTotal += s.words.length; });
-  var excludedAll = [];
-  picked.forEach(function(s){ (s.excluded||[]).forEach(function(t){ excludedAll.push(t); }); });
-  var notes = [];
-  if(picked.length > 1) notes.push('샘플 ' + picked.length + '개 조합(' + picked.map(function(s){ return s.title; }).join(' + ') + ')');
-  if(combo.merged > 0) notes.push('겹치는 단어 ' + combo.merged + '개 합침(' + combo.mergedWords.join(', ') + ')');
-  if(combo.smerged > 0) notes.push('겹치는 문장 ' + combo.smerged + '개 합침(' + combo.smergedTexts.join(', ') + ')');
-  if(photoCount > 0) notes.push('사진 ' + photoCount + '장');
-  picked.forEach(function(s){ if(s.scenarioNote) notes.push(s.scenarioNote); });
-
-  combo.list.forEach(function(src, idx){
-    var w = src.w;
-    var word = {
-      id: 'w_'+src.sampleId+'_'+(src.idx+1), ord: (idx+1)*10,
-      en: w.en, pos: w.pos, ko: w.ko, ex: w.ex, conf: w.conf,
-      status: (w.conf < 0.8) ? 'low' : 'active',
-      origin: 'ocr', edited: false, confirmed: false, sampleId: src.sampleId
-    };
-    S.words.push(word);
-    saveWord(word);
-  });
-  combo.slist.forEach(function(src, idx){
-    var sn = src.sn;
-    var sent = {
-      id: 'st_'+src.sampleId+'_'+(src.idx+1), ord: (idx+1)*10,
-      en: sn.en, ko: sn.ko, edited: false, origin: 'ocr', sampleId: src.sampleId
-    };
-    S.sentences.push(sent);
-    saveSent(sent);
-  });
-  var lowN = S.words.filter(function(w){ return w.conf < 0.8; }).length;
-  S.scan = {
-    sampleId: primary.id, sampleIds: picked.map(function(s){ return s.id; }),
-    sampleTitle: picked.map(function(s){ return s.title; }).join(' + '),
-    ms: ms, extracted: S.words.length, rawExtracted: rawTotal,
-    merged: combo.merged, mergedWords: combo.mergedWords.slice(),
-    sentences: S.sentences.length,
-    sentMerged: combo.smerged, sentMergedTexts: combo.smergedTexts.slice(),
-    sentExcluded: combo.sexcluded.length, sentExcludedText: combo.sexcluded.map(function(x){ return x.text; }).join(' / '),
-    photoCount: photoCount,
-    low: lowN,
-    excluded: excludedAll.length, excludedText: excludedAll.join(' / '),
-    scenarioNote: notes.join(' · '), at: new Date().toISOString()
-  };
-  lsSet('scan', JSON.stringify(S.scan));
-  S.qc = { missing:0, wrongAdd:0, meaningErr:0 };
-  picked.forEach(function(s){ S.qc.missing += s.expected.missing; S.qc.wrongAdd += s.expected.wrongAdd; S.qc.meaningErr += s.expected.meaningErr; });
-  saveQc();
-  S.reports = []; saveReports();
-  S.stats = blankStats(); saveStats();
-  S.report = null; lsDel('report');
-  S.quiz = null; ssDel('quiz');
-  S.wbId = null; lsDel('wbId');
-  S.wbNameDraft = null; lsDel('wbNameDraft');
-  S.wbDirty = false;
-  S.tab2 = 'words';
-  var inp = $('wbNameInput'); if(inp) inp.value = '';
-  wbConfirmId = null;
-  editingId = null; editingSid = null;
+  $('procBarFill').style.width = '0%';
+  try{
+    var out = await runOcrScan();
+    ocrStepAllDone();
+    ocrSetProgress('단어 ' + out.parsed.words.length + '개 · 핵심 문장 ' + out.parsed.sentences.length + '개', 100, '단어장 준비 완료!');
+    finishOcrScan(out);
+    await new Promise(function(r){ setTimeout(r, 300); });
+    ov.hidden = true;
+    scanning = false;
+    go(2);
+    if(!out.parsed.words.length && !out.parsed.sentences.length){
+      toast('영어 글자를 찾지 못했어요 · 사진 방향(↻)을 확인해 보세요');
+    } else {
+      toast('사진에서 단어 ' + out.parsed.words.length + '개 인식 · 검수해 주세요');
+    }
+  }catch(e){
+    try{ console.warn('OCR 실패', e); }catch(_){}
+    if(OCR.worker){ try{ OCR.worker.terminate(); }catch(_){} OCR.worker = null; }
+    ov.hidden = true;
+    scanning = false;
+    var isModel = (e && String(e.message || e).indexOf('model_load_failed') >= 0);
+    toast(isModel
+      ? '글자 인식 엔진을 불러오지 못했어요 · 인터넷 연결을 확인하고 다시 시도해 주세요'
+      : '사진을 읽지 못했어요 · 사진 방향(↻)을 돌리거나 다시 시도해 주세요');
+  }
 }
 
 /* ================= STEP 2 : 검수 ================= */
@@ -1303,13 +1562,22 @@ function cardEl(w, isLow){
   card.className = 'card wcard' + (isLow ? ' low' : '');
   card.setAttribute('data-id', w.id);
   card.setAttribute('data-testid', 'word-card-'+w.id);
+  var needKo = !String(w.ko || '').trim();
   var badge = '';
   if(isLow){
-    badge = '<span class="badge low-badge">확인 필요 '+(w.conf!=null ? Number(w.conf).toFixed(2) : '')+'</span>';
+    if(needKo) badge = '<span class="badge low-badge">확인 필요 · 뜻 입력</span>';
+    else badge = '<span class="badge low-badge">확인 필요' + (w.conf!=null ? ' ' + Number(w.conf).toFixed(2) : '') + '</span>';
   } else if(w.confirmed){
     badge = '<span class="badge ok-badge">보호자 확인</span>';
   } else if(w.edited){
     badge = '<span class="badge ok-badge">보호자 수정</span>';
+  }
+  var quick = '';
+  if(isLow && needKo){
+    quick = '<div class="quick-ko">' +
+      '<input class="quick-ko-in" data-testid="quick-ko-'+w.id+'" type="text" autocomplete="off" spellcheck="false" placeholder="뜻 입력 (예: 사과)" aria-label="'+esc(w.en)+' 뜻">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="quick-save" data-testid="quick-save-'+w.id+'">저장</button>' +
+    '</div>';
   }
   card.innerHTML =
     '<div class="wc-top">'+
@@ -1317,8 +1585,9 @@ function cardEl(w, isLow){
       '<span class="poschip pos-'+esc(w.pos)+'">'+esc(w.pos)+'</span>'+
       badge+
     '</div>'+
-    '<div class="wko">'+esc(w.ko)+'</div>'+
+    (needKo ? '<div class="wko need">뜻 입력 필요 · 아래에 입력해 주세요</div>' : '<div class="wko">'+esc(w.ko)+'</div>')+
     (w.ex ? '<div class="wex">'+esc(w.ex)+'</div>' : '')+
+    quick+
     (isLow ? '<button type="button" class="btn btn-primary btn-block confirm-btn" data-action="confirm" data-testid="confirm-'+w.id+'">확인 완료 · 퀴즈에 넣기</button>' : '')+
     '<div class="wactions">'+
       '<button type="button" class="btn btn-ghost" data-action="edit" data-testid="edit-'+w.id+'">수정</button>'+
@@ -1353,10 +1622,11 @@ function sentCardEl(s){
   card.className = 'card scard';
   card.setAttribute('data-sid', s.id);
   card.setAttribute('data-testid', 'sent-card-'+s.id);
+  var needKo = !String(s.ko || '').trim();
   card.innerHTML =
     '<div class="sen">'+esc(s.en)+'</div>'+
-    '<div class="sko">'+esc(s.ko)+'</div>'+
-    (s.edited ? '<span class="badge ok-badge">보호자 수정</span>' : '')+
+    (needKo ? '<div class="sko need">뜻 입력 필요 · 수정을 눌러 입력해 주세요</div>' : '<div class="sko">'+esc(s.ko)+'</div>')+
+    (needKo ? '<span class="badge low-badge">확인 필요</span>' : (s.edited ? '<span class="badge ok-badge">보호자 수정</span>' : ''))+
     '<div class="wactions">'+
       '<button type="button" class="btn btn-ghost" data-sact="edit" data-testid="sent-edit-'+s.id+'">수정</button>'+
       '<button type="button" class="btn btn-ghost" data-sact="delete" data-testid="sent-del-'+s.id+'">삭제</button>'+
@@ -1402,9 +1672,17 @@ function renderStep2(){
   if(low.length) pillHtml += '<span class="pill warn" data-testid="pill-low">확인 필요 ' + low.length + '</span>';
   var exTotal = (scan.excluded||0) + (scan.sentExcluded||0);
   if(exTotal) pillHtml += '<span class="pill" data-testid="pill-excluded">자동 제외 ' + exTotal + '</span>';
-  if((scan.sampleIds||[]).length > 1) pillHtml += '<span class="pill" data-testid="pill-samples">샘플 ' + scan.sampleIds.length + '개 조합</span>';
   if(scan.photoCount > 0) pillHtml += '<span class="pill" data-testid="pill-photos">사진 ' + scan.photoCount + '장</span>';
   $('pills').innerHTML = pillHtml;
+
+  var pn = $('parseNote');
+  if(scan.engine === 'tesseract' && S.words.length === 0 && S.sentences.length === 0){
+    pn.hidden = false;
+    pn.textContent = '영어 글자를 찾지 못했어요. 사진 방향(↻)을 돌리거나 더 밝게 찍어 보세요. 아래 [＋ 단어 직접 추가]로 바로 넣을 수 있어요.';
+  } else {
+    pn.hidden = true;
+    pn.textContent = '';
+  }
 
   var strip = $('reportsStrip');
   if(hidden.length){
@@ -1448,12 +1726,13 @@ function renderStep2(){
   setTab(S.tab2);
 
   var btn = $('startQuizBtn');
-  var canQuiz = active.length > 0 || S.sentences.length > 0;
+  var quizSents = S.sentences.filter(function(s){ return String(s.ko || '').trim().length > 0; });
+  var canQuiz = active.length > 0 || quizSents.length > 0;
   btn.disabled = !canQuiz;
   if(active.length){
     btn.textContent = '아이 복습 시작하기 (' + active.length + '단어)';
-  } else if(S.sentences.length){
-    btn.textContent = '아이 복습 시작하기 (' + S.sentences.length + '문장)';
+  } else if(quizSents.length){
+    btn.textContent = '아이 복습 시작하기 (' + quizSents.length + '문장)';
   } else {
     btn.textContent = '아이 복습 시작하기';
   }
@@ -1468,14 +1747,14 @@ function renderOcrLog(){
   $('qcout-wrongAdd').textContent = String(S.qc.wrongAdd);
   $('qcout-meaningErr').textContent = String(S.qc.meaningErr);
   var nonHidden = S.words.filter(function(w){ return w.status!=='hidden'; }).length;
-  $('qcExcl').textContent = '자동 제외 · 단어 ' + (sc.excluded||0) + '개(문장형) · 문장 ' + (sc.sentExcluded||0) + '개(긴 지문·문제)' +
-    (sc.excludedText ? ' — "' + sc.excludedText + '"' : '');
-  var meta = '처리 ' + (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms · 데모 엔진 실측) · 단어 ' + nonHidden + '개 · 핵심 문장 ' + S.sentences.length + '개';
-  if((sc.sampleIds||[]).length > 1 || sc.merged > 0) meta += ' · 원본 추출 ' + (sc.rawExtracted || sc.extracted) + '개 → 중복 ' + (sc.merged||0) + '개 합침 → ' + sc.extracted + '개';
-  if(sc.sentMerged > 0) meta += ' · 문장 중복 ' + sc.sentMerged + '개 합침';
+  $('qcExcl').textContent = '자동 제외 · 잡음 토큰 ' + (sc.excluded||0) + '개 · 불용어 ' + (sc.stopWords||0) + '개 · 문장 ' + (sc.sentExcluded||0) + '개(긴 지문·문제·불완전)' +
+    (sc.sentExcludedText ? ' — "' + sc.sentExcludedText + '"' : '');
+  var meta = '처리 ' + (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms · Tesseract.js 기기 안 인식) · 단어 ' + nonHidden + '개 · 핵심 문장 ' + S.sentences.length + '개';
+  if(sc.missingKo) meta += ' · 뜻 입력 필요 ' + sc.missingKo + '개';
+  if(sc.rawExtracted) meta += ' · 원문 토큰 ' + sc.rawExtracted + '개';
   if(sc.photoCount > 0) meta += ' · 사진 ' + sc.photoCount + '장';
   $('qcMeta').textContent = meta;
-  $('qcDemo').textContent = sc.scenarioNote ? ('데모 시나리오 메모 · ' + sc.scenarioNote) : '';
+  $('qcDemo').textContent = sc.scenarioNote ? sc.scenarioNote : '';
   $('qcDemo').hidden = !sc.scenarioNote;
 }
 
@@ -1508,17 +1787,9 @@ function wbDueCount(wb){
   });
   return n;
 }
-function shortTitle(t){ return String(t||'').replace(/\s*(프린트|테스트|10개)\s*$/,'').trim(); }
 function defaultWbName(){
   var now = new Date();
-  var sc = S.scan || {};
-  var ids = sc.sampleIds || (sc.sampleId ? [sc.sampleId] : []);
-  var names = [];
-  ids.forEach(function(id){ SAMPLES.forEach(function(s){ if(s.id===id) names.push(shortTitle(s.title)); }); });
-  var base = '나의 단어장';
-  if(names.length===1) base = names[0];
-  else if(names.length>1) base = names[0] + ' 외 ' + (names.length-1);
-  return base + ' · ' + (now.getMonth()+1) + '/' + (now.getDate());
+  return '교재 단어장 · ' + (now.getMonth()+1) + '/' + (now.getDate());
 }
 function collectSrs(words){
   var out = {};
@@ -1726,14 +1997,39 @@ function onWbListClick(e){
 function confirmLow(id){
   var w = wordById(id);
   if(!w || w.status!=='low') return;
+  if(!String(w.ko || '').trim()){
+    toast('뜻을 먼저 입력해 주세요');
+    editingId = id;
+    renderStep2();
+    return;
+  }
   w.status = 'active';
   w.confirmed = true;
+  w.needsKo = false;
   saveWord(w);
   S.stats.confirmed++;
   saveStats();
   renderStep2();
   markDirty();
   toast('확인 완료 · 퀴즈에 넣었어요');
+}
+
+function quickSaveKo(id, val){
+  val = String(val || '').trim();
+  if(!val){ toast('뜻을 입력해 주세요'); return; }
+  var w = wordById(id);
+  if(!w) return;
+  w.ko = val;
+  w.pos = guessPos(val, w.en);
+  w.needsKo = false;
+  w.status = 'active';
+  w.edited = true;
+  S.stats.edited++;
+  saveWord(w);
+  saveStats();
+  renderStep2();
+  markDirty();
+  toast('뜻을 저장했어요 · 퀴즈에 넣었어요');
 }
 
 function deleteWord(id){
@@ -1779,7 +2075,7 @@ function saveEdit(id){
   var w = wordById(id);
   if(!w) return;
   var wasLow = (w.status === 'low');
-  w.en = en; w.ko = ko; w.pos = pos; w.ex = ex; w.edited = true;
+  w.en = en; w.ko = ko; w.pos = pos; w.ex = ex; w.edited = true; w.needsKo = false;
   if(wasLow){ w.status = 'active'; }
   S.stats.edited++;
   saveWord(w); saveStats();
@@ -1941,7 +2237,7 @@ function stopSpeak(){
 
 function buildQueue(mode){
   var active = S.words.filter(function(w){ return w.status==='active'; }).sort(function(a,b){ return (a.ord||0)-(b.ord||0); });
-  var sents = (S.sentences|| []).slice();
+  var sents = (S.sentences||[]).filter(function(s){ return String(s.ko || '').trim().length > 0; });
   if(mode==='en-ko'){
     return shuffle(active).slice(0,10).map(function(w){ return w.id; });
   }
@@ -2523,6 +2819,7 @@ function finishQuiz(){
     rate: total ? Math.round(firstCorrect / total * 100) : 0,
     dist: dist, wrong: wrong,
     sampleId: S.sampleId,
+    missingKoNow: S.words.filter(function(w){ return w.status!=='hidden' && !String(w.ko || '').trim(); }).length,
     scan: S.scan, qc: { missing:S.qc.missing, wrongAdd:S.qc.wrongAdd, meaningErr:S.qc.meaningErr },
     stats: Object.assign(blankStats(), S.stats),
     reportedWords: S.reports.map(function(r){ return r.en; })
@@ -2557,23 +2854,23 @@ function buildReportTxt(rep){
   var retryOk = (rep.wrong||[]).filter(function(w){ return w.status==='d1'; }).length;
   var todayLeft = (rep.wrong||[]).filter(function(w){ return w.status==='today'; }).length;
   var lines = [
-    '[나만믿어(영어) R1.2.2 · OCR 검증 결과 · 데모 기록]',
+    '[나만믿어(영어) R1.3 · OCR 검증 결과 · 로컬 OCR 기록]',
     '기록 시각: ' + fmtDateTime(rep.at) + ' (KST)',
-    '원본 샘플: ' + (sc.sampleTitle || '-'),
+    '원본 사진: ' + (sc.photoCount || 0) + '장',
     '복습 방식: ' + (rep.mode === 'ko-en' ? '한 → 영 말하기' : (rep.mode === 'listen' ? '듣기 · 따라 말하기' : '영 → 한')),
-    '엔진: 데모 엔진 · 실제 AI API 연동 전 (실제 AI 호출 0건)',
+    '엔진: Tesseract.js v5 · 브라우저 기기 안 무료 인식 (사진 외부 서버 전송 0)',
     '',
     '[추출 결과]',
-    '- 추출 단어: ' + sc.extracted + '개' + (sc.merged ? ' (원본 ' + (sc.rawExtracted || sc.extracted) + '개 · 중복 ' + sc.merged + '개 합침: ' + (sc.mergedWords || []).join(', ') + ')' : ''),
-    '- 핵심 문장: ' + (sc.sentences || 0) + '개' + (sc.sentMerged ? ' (중복 ' + sc.sentMerged + '개 합침)' : '') + ' · 자동 제외된 긴 문장·문제: ' + (sc.sentExcluded || 0) + '개',
+    '- 추출 단어: ' + sc.extracted + '개',
+    '- 핵심 문장: ' + (sc.sentences || 0) + '개 · 자동 제외된 긴 문장·문제·불완전: ' + (sc.sentExcluded || 0) + '개',
     '- 사진 수: ' + (sc.photoCount || 0) + '장',
-    '- 샘플 조합: ' + ((sc.sampleIds || []).length || 1) + '개',
-    '- 확인 필요(confidence<0.8): ' + sc.low + '개',
-    '- 자동 제외(단어): ' + sc.excluded + '개',
+    '- 확인 필요(저신뢰 · 뜻 없음): ' + sc.low + '개',
+    '- 뜻 입력 필요(현재 남음): ' + ((rep.missingKoNow != null) ? rep.missingKoNow : (sc.missingKo || 0)) + '개 (처음 ' + (sc.missingKo || 0) + '개)',
+    '- 자동 제외 토큰(잡음 ' + (sc.excluded || 0) + ' · 불용어 ' + (sc.stopWords || 0) + ')',
     '- 누락(보호자 실측): ' + qc.missing + '개',
     '- 잘못 추가(보호자 실측): ' + qc.wrongAdd + '개',
     '- 뜻 오류(보호자 실측): ' + qc.meaningErr + '개',
-    '- 처리 시간(데모 엔진 실측): ' + (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms)',
+    '- 처리 시간(로컬 OCR 실측): ' + (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms)',
     '',
     '[보호자 검수]',
     '- 수정 ' + st.edited + ' · 확인 완료 ' + st.confirmed + ' · 삭제 ' + st.deleted + ' · 이상해요 신고 ' + st.reported + ' · 직접 추가 ' + st.added,
@@ -2591,7 +2888,7 @@ function buildReportTxt(rep){
     '- 가칭 · KIPRIS 상표 확인 전',
     '- 월 7,900원 [가정] · 현재 시험판',
     '- 경쟁 앱 대비 우위 미검증',
-    '- R1.2.2 데모 · 정식 가격/약관/AI DPA 미확정 (월 7,900원 가정)'
+    '- R1.3 로컬 OCR(Tesseract.js) · 정식 가격/약관 미확정 (월 7,900원 가정)'
   ];
   return lines.join('\n');
 }
@@ -2650,21 +2947,19 @@ function renderReport(){
 
   var sc = rep.scan || {}, qc = rep.qc || {}, st = rep.stats || {};
   var rows = [
-    ['원본 샘플', sc.sampleTitle || '-'],
     ['사진', (sc.photoCount || 0) + '장'],
-    ['샘플 조합', ((sc.sampleIds || []).length || 1) + '개'],
-    ['겹친 단어 합침', (sc.merged || 0) + '개' + (sc.merged ? ' (' + (sc.mergedWords || []).join(', ') + ')' : '')],
     ['추출 단어', sc.extracted + '개'],
-    ['핵심 문장', (sc.sentences || 0) + '개' + (sc.sentMerged ? ' (중복 ' + sc.sentMerged + '개 합침)' : '')],
-    ['자동 제외 문장(긴 지문·문제)', (sc.sentExcluded || 0) + '개'],
-    ['확인 필요(저신뢰)', sc.low + '개'],
-    ['자동 제외 단어(문장형)', sc.excluded + '개'],
+    ['핵심 문장', (sc.sentences || 0) + '개'],
+    ['자동 제외 문장(긴 지문·문제·불완전)', (sc.sentExcluded || 0) + '개'],
+    ['확인 필요(저신뢰 · 뜻 없음)', sc.low + '개'],
+    ['뜻 입력 필요(현재 남음)', ((rep.missingKoNow != null) ? rep.missingKoNow : (sc.missingKo || 0)) + '개'],
+    ['자동 제외 토큰(잡음 · 불용어)', (sc.excluded || 0) + ' + ' + (sc.stopWords || 0) + '개'],
     ['누락 (보호자 실측)', qc.missing + '개'],
     ['잘못 추가 (보호자 실측)', qc.wrongAdd + '개'],
     ['뜻 오류 (보호자 실측)', qc.meaningErr + '개'],
     ['보호자 수정·확인·삭제·신고·추가', st.edited + ' · ' + st.confirmed + ' · ' + st.deleted + ' · ' + st.reported + ' · ' + st.added],
-    ['처리 시간 (데모 엔진 실측)', (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms)'],
-    ['엔진', '데모']
+    ['처리 시간 (로컬 OCR 실측)', (sc.ms/1000).toFixed(2) + '초 (' + sc.ms + 'ms)'],
+    ['엔진', 'Tesseract.js (기기 안 무료 인식)']
   ];
   $('ocrKv').innerHTML = rows.map(function(r){
     return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';
@@ -2743,7 +3038,6 @@ function resetSession(){
   S.reports = []; saveReports();
   S.stats = blankStats(); saveStats();
   S.sampleId = null; lsDel('sampleId');
-  S.selectedIds = []; lsDel('selectedIds'); lsDel('selected');
   S.wbId = null; lsDel('wbId');
   S.wbNameDraft = null; lsDel('wbNameDraft');
   S.wbDirty = false;
@@ -2762,7 +3056,6 @@ function resetSession(){
   for(var i=0;i<chips.length;i++) chips[i].classList.toggle('on', chips[i].getAttribute('data-pos')==='N');
   clearPhotos(true);
   var nameInp = $('wbNameInput'); if(nameInp) nameInp.value = '';
-  $('samplesFold').open = false;
   go(1);
   toast('새 자료를 준비해요');
 }
@@ -2781,6 +3074,11 @@ function onWordListClick(e){
     return;
   }
   if(!id) return;
+  if(action==='quick-save'){
+    var qinp = card ? card.querySelector('.quick-ko-in') : null;
+    quickSaveKo(id, qinp ? qinp.value : '');
+    return;
+  }
   if(action==='confirm') confirmLow(id);
   else if(action==='edit'){ editingId = id; renderStep2(); }
   else if(action==='delete') deleteWord(id);
@@ -2795,12 +3093,6 @@ function init(){
   $('homeBtn').addEventListener('click', function(){ stopSpeak(); go('home'); });
   $('homeStudyBtn').addEventListener('click', function(){ go('study'); });
   $('homeCreateBtn').addEventListener('click', function(){ go(1); });
-  $('studySampleBtn').addEventListener('click', function(){
-    if(!S.selectedIds.length){ S.selectedIds = ['s1']; saveSelectedIds(); }
-    go(1);
-    $('samplesFold').open = true;
-    toast('샘플 1개를 골라 두었어요 · 단어장 만들기를 눌러요');
-  });
   $('studyPhotoBtn').addEventListener('click', function(){ go(1); });
   $('studyNewBtn').addEventListener('click', function(){ go(1); });
   $('studyList').addEventListener('click', onWbListClick);
@@ -2823,6 +3115,8 @@ function init(){
     try{ $('fileInput').value = ''; }catch(e){}
   });
   $('photoThumbs').addEventListener('click', function(e){
+    var rb = e.target.closest('button[data-thumb-rot]');
+    if(rb){ rotatePhoto(Number(rb.getAttribute('data-thumb-rot'))); return; }
     var b = e.target.closest('button[data-thumb-del]');
     if(!b) return;
     removePhoto(Number(b.getAttribute('data-thumb-del')));
@@ -2842,6 +3136,15 @@ function init(){
   $('lowList').addEventListener('click', onWordListClick);
   $('activeList').addEventListener('click', onWordListClick);
   $('sentList').addEventListener('click', onSentListClick);
+  function onQuickKoKey(e){
+    if(e.key !== 'Enter' || !e.target || !e.target.classList || !e.target.classList.contains('quick-ko-in')) return;
+    e.preventDefault();
+    var c = e.target.closest('[data-id]');
+    var sb = c ? c.querySelector('button[data-action="quick-save"]') : null;
+    if(sb) sb.click();
+  }
+  $('lowList').addEventListener('keydown', onQuickKoKey);
+  $('activeList').addEventListener('keydown', onQuickKoKey);
 
   $('ocrLog').addEventListener('click', function(e){
     var b = e.target.closest('button[data-qckey]');
